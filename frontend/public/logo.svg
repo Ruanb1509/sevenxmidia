@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <!-- SevenX Media — versão vetorial da logo original (logo.png),
-       proporções medidas do arquivo fonte "S x 2.0 (9).png" -->
-  <circle cx="32" cy="32" r="30.5" stroke="#6E6E6E" stroke-width="2"/>
-  <line x1="0" y1="30.4" x2="64" y2="30.4" stroke="#0A0A0A" stroke-width="1.9"/>
-  <path d="M 24.2 14.3 C 16.5 9.3, 3.8 11.8, 3.8 20.3 C 3.8 29, 26.3 27.5, 26.3 38.3 C 26.3 48, 10.5 52.5, 2.8 46.5"
-        stroke="#0A0A0A" stroke-width="1.9" stroke-linecap="round" fill="none"/>
-  <path d="M 31.2 12.2 L 63.5 50.7 M 61.7 12 L 29.8 50.9"
-        stroke="#0A0A0A" stroke-width="1.9" stroke-linecap="round"/>
-  <path d="M 39.9 12 L 46.8 23 L 53 12"
-        stroke="#0A0A0A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <path d="M 39.3 50.7 L 46.8 37.9 L 54 50.7"
-        stroke="#0A0A0A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Ícone Seven.x"><title>Seven.x</title><path d="M624 0c140.01 0 210.02 0 263.5 27.25a250 250 0 0 1 109.25 109.25c27.25 53.48 27.25 123.48 27.25 263.5L1024 624c0 140.01 0 210.02 -27.25 263.5a250 250 0 0 1 -109.25 109.25c-53.48 27.25 -123.48 27.25 -263.5 27.25L400 1024c-140.01 0 -210.02 0 -263.5 -27.25a250 250 0 0 1 -109.25 -109.25c-27.25 -53.48 -27.25 -123.48 -27.25 -263.5L0 400c0 -140.01 0 -210.02 27.25 -263.5a250 250 0 0 1 109.25 -109.25c53.48 -27.25 123.48 -27.25 263.5 -27.25Z" fill="#0a0a0b"/><g transform="translate(163 163) scale(3.49)"><circle cx="100" cy="100" r="86" fill="none" stroke="#cfcdc5" stroke-width="2.5" opacity="0.5"/><path d="M605 715Q595 689 578.5 639.5Q562 590 546 511H526Q529 525 530.5 540.0Q532 555 532 567Q532 606 516.5 635.5Q501 665 469.5 682.5Q438 700 389 700Q336 700 299.0 672.5Q262 645 262 585Q262 548 279.5 515.5Q297 483 324.5 452.5Q352 422 383.0 391.5Q414 361 441.0 329.0Q468 297 485.5 261.5Q503 226 503 184Q503 131 477.5 93.5Q452 56 412.0 32.5Q372 9 325.5 -2.5Q279 -14 235 -14Q190 -14 160.5 -7.5Q131 -1 111.0 10.0Q91 21 72 32Q62 40 52.5 43.5Q43 47 37 47Q24 47 15.5 34.5Q7 22 -5 -7H-25Q-16 15 -6.0 44.0Q4 73 16.0 118.5Q28 164 43 233H63Q59 214 56.0 193.5Q53 173 54 153Q57 83 97.5 45.0Q138 7 217 7Q284 7 318.0 35.5Q352 64 352 119Q352 161 336.5 195.5Q321 230 296.0 260.0Q271 290 243.0 319.0Q215 348 190.0 378.5Q165 409 149.0 444.5Q133 480 133 524Q133 574 154.5 611.0Q176 648 210.5 672.5Q245 697 287.0 709.5Q329 722 370 722Q424 722 459.0 709.0Q494 696 519 678Q530 671 538.5 666.5Q547 662 552 662Q566 662 585 715Z" fill="#f4f2ec" transform="translate(41.984 146) scale(0.132 -0.132)"/><g stroke="#f4f2ec" stroke-width="8" stroke-linecap="round"><line x1="122" y1="64" x2="122" y2="136"/><line x1="99" y1="82" x2="145" y2="118"/><line x1="145" y1="82" x2="99" y2="118"/></g></g></svg>
