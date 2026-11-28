@@ -2,6 +2,7 @@ import React from "react";
 import { Layered } from "./LogoV4";
 import { Built } from "./LogoV5";
 import { Mixed } from "./LogoV6";
+import { Remix, v7Source } from "./LogoV7";
 
 /**
  * Marca PROVISÓRIA — o logo definitivo ainda vai ser decidido.
@@ -60,6 +61,7 @@ export const LogoTile = ({ size = 58 }) => (
  *   4 = SX + símbolo em degradê por baixo ou ao lado; símbolo-X entra no lugar do X
  *   5 = SX construído: elementos que já são o S e o X, no lugar das letras
  *   6 = leva 4 combinada com a leva 5 (letras de fonte, símbolos e construções misturados)
+ *   7 = Halftone e os dez favoritos da leva 4, redesenhados com as construções da leva 5
  */
 export const KIT_VERSIONS = [
   [1, "Símbolo compondo o S"],
@@ -68,11 +70,15 @@ export const KIT_VERSIONS = [
   [4, "SX + símbolo em degradê (por baixo ou ao lado)"],
   [5, "SX construído: elementos no lugar das letras"],
   [6, "Leva 4 + leva 5 combinadas, em cinco configurações"],
+  [7, "Halftone e os dez favoritos, redesenhados juntos"],
 ];
 export const KIT_VERSION = (() => {
   const v = Number(new URLSearchParams(window.location.search).get("v"));
-  return KIT_VERSIONS.some(([n]) => n === v) ? v : 6;
+  return KIT_VERSIONS.some(([n]) => n === v) ? v : 7;
 })();
+
+/** Kit que dá a paleta da home: na leva 7 é o kit de origem do logo. */
+export const themeKit = (kit) => (KIT_VERSION === 7 ? v7Source(kit) : kit);
 
 const MONO = { a: "currentColor", b: "currentColor", c: "currentColor", ob: 0.5, oc: 0.28 };
 const fgOr = (c) => (c === "fg" ? "currentColor" : c);
@@ -381,8 +387,8 @@ const Block = ({ kit, size, mono, colors, markBg }) => {
  *  - mono: ignora as cores do kit e usa só fg/bg (versões preto e branco)
  */
 export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg, under }) => {
-  // Levas 4, 5 e 6: o logo já é colorido por dentro, sempre sobre fundo neutro
-  const Full = KIT_VERSION === 6 ? Mixed : KIT_VERSION === 5 ? Built : Layered;
+  // Levas 4 a 7: o logo já é colorido por dentro, sempre sobre fundo neutro
+  const Full = KIT_VERSION === 7 ? Remix : KIT_VERSION === 6 ? Mixed : KIT_VERSION === 5 ? Built : Layered;
   if (KIT_VERSION >= 5 && variant === "symbol") {
     return (
       <span role="img" aria-label="SevenX" style={{ display: "inline-flex", flexShrink: 0, color: fg || "hsl(var(--foreground))" }}>

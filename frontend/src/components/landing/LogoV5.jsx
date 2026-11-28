@@ -1048,7 +1048,7 @@ export const Built = ({ kit, size, mono = false }) => {
   return <Paint id={id} {...d} g={kit.v4.g} size={size} mono={mono} />;
 };
 
-// peças reaproveitadas pela leva 6
-export { H, W, K, rad, n, pts, ln, sD, sFor, pill, T, HV, SW, CX, XO, XW, BW, TW, SL, xBack, xFwd, sCuts, heavyS, heavyX, SKEW };
+// peças reaproveitadas pelas levas 6 e 7
+export { H, W, K, rad, n, pts, ln, sD, sFor, pill, T, HV, SW, CX, XO, XW, BW, TW, SL, xBack, xFwd, sCuts, heavyS, heavyX, SKEW, italic };
 
 export default Built;

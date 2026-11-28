@@ -3,9 +3,10 @@ import { KITS } from "../components/landing/kits";
 import { Layered } from "../components/landing/LogoV4";
 import { Built, V5 } from "../components/landing/LogoV5";
 import { Mixed, V6, V6_CONFIGS } from "../components/landing/LogoV6";
+import { Remix, V7, V7_CONFIGS } from "../components/landing/LogoV7";
 
 /**
- * Rota /levas: as levas 4, 5 e 6 do catálogo de logos numa página só,
+ * Rota /levas: as levas 4, 5, 6 e 7 do catálogo de logos numa página só,
  * sem trocar de versão. Página de trabalho, fora do site público.
  */
 const BLACK = "#050505";
@@ -35,6 +36,15 @@ const LEVAS = [
     groups: V6_CONFIGS,
     groupOf: (kit) => V6[kit.id - 1].cfg,
   },
+  {
+    v: 7,
+    title: "Leva 7",
+    sub: "A Halftone e os dez favoritos da leva 4, redesenhados com as construções da leva 5 para fazerem sentido juntos.",
+    Logo: Remix,
+    name: (kit) => V7[kit.id - 1].name,
+    groups: V7_CONFIGS,
+    groupOf: (kit) => V7[kit.id - 1].cfg,
+  },
 ];
 
 const Tile = ({ bg, fg, children }) => (
@@ -56,8 +66,8 @@ const Card = ({ kit, leva }) => {
       title="Abrir a home com este logo"
       className="group block rounded-2xl border border-neutral-800 bg-neutral-950 p-3 transition-colors hover:border-neutral-500"
     >
-      <div className="mb-2.5 flex items-baseline justify-between gap-2">
-        <span className="truncate text-sm font-semibold text-neutral-100">
+      <div className="mb-2.5 flex min-h-[2.4rem] items-start justify-between gap-2">
+        <span className="text-sm font-semibold leading-snug text-neutral-100">
           <span className="mr-2 font-mono text-xs font-normal text-neutral-500">{String(kit.id).padStart(2, "0")}</span>
           {leva.name(kit)}
         </span>
@@ -81,10 +91,10 @@ const LevasPage = () => (
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1560px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-        SevenX — levas 4, 5 e 6 juntas
+        SevenX — levas 4, 5, 6 e 7 juntas
       </h1>
       <p className="mt-3 max-w-3xl text-neutral-400">
-        Os 90 logos das três levas numa página só, cada um no preto e no branco. Clique em qualquer um para
+        Os 120 logos das quatro levas numa página só, cada um no preto e no branco. Clique em qualquer um para
         abrir a home com ele aplicado.
       </p>
       <nav className="mt-5 flex flex-wrap gap-2 text-sm">

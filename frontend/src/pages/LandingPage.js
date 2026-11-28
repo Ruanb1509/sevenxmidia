@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import LandingNav from "../components/landing/LandingNav";
 import { Wordmark, KitLogo } from "../components/landing/Logo";
 import { getActiveKit, kitStyle } from "../components/landing/kits";
+import { themeKit } from "../components/landing/Logo";
 import ImpressionMatrix from "../components/landing/ImpressionMatrix";
 import RoutingCanvas from "../components/landing/RoutingCanvas";
 import {
@@ -253,7 +254,7 @@ const LandingPage = () => {
     <MotionConfig reducedMotion="user">
       <div
         className="lx min-h-screen overflow-x-clip bg-background text-foreground"
-        style={kit ? kitStyle(kit) : undefined}
+        style={kit ? kitStyle(themeKit(kit)) : undefined}
       >
         <LandingNav kit={kit} />
 

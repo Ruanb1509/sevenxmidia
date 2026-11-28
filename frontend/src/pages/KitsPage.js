@@ -3,6 +3,7 @@ import { KITS } from "../components/landing/kits";
 import { KitLogo, KIT_VERSION, KIT_VERSIONS } from "../components/landing/Logo";
 import { V5 } from "../components/landing/LogoV5";
 import { V6, V6_CONFIGS } from "../components/landing/LogoV6";
+import { V7, V7_CONFIGS } from "../components/landing/LogoV7";
 
 /**
  * Catálogo interno dos 30 logos (rota /kits): símbolo + letra S.
@@ -14,8 +15,10 @@ const WHITE = "#fafafa";
 const FULL = KIT_VERSION >= 4;
 // nas levas 5 e 6 cada logo é uma construção nova, com nome e ideia próprios
 const BUILT = KIT_VERSION >= 5;
-const MIXED = KIT_VERSION === 6;
-const label = (kit) => (MIXED ? V6[kit.id - 1] : BUILT ? V5[kit.id - 1] : kit);
+// levas 6 e 7: cada logo tem nome, ideia e grupo próprios
+const SPECS = KIT_VERSION === 7 ? V7 : KIT_VERSION === 6 ? V6 : null;
+const MIXED = !!SPECS;
+const label = (kit) => (MIXED ? SPECS[kit.id - 1] : BUILT ? V5[kit.id - 1] : kit);
 
 const Swatch = ({ bg, children, label }) => (
   <div className="flex flex-col items-center gap-2">
@@ -131,10 +134,12 @@ const KitCard = ({ kit }) => {
   );
 };
 
-// a leva 6 é agrupada por configuração (como as duas levas foram combinadas)
-const groupOf = (kit) => (MIXED ? V6[kit.id - 1].cfg : kit.group);
+// as levas 6 e 7 são agrupadas por configuração (como as peças foram combinadas)
+const groupOf = (kit) => (MIXED ? SPECS[kit.id - 1].cfg : kit.group);
 const GROUPS = MIXED
-  ? V6_CONFIGS
+  ? KIT_VERSION === 7
+    ? V7_CONFIGS
+    : V6_CONFIGS
   : FULL
   ? [
       ["mono", "01–10 · Site preto e branco"],
