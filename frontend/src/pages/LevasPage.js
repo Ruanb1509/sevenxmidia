@@ -6,9 +6,10 @@ import { Mixed, V6, V6_CONFIGS } from "../components/landing/LogoV6";
 import { Remix, V7, V7_CONFIGS } from "../components/landing/LogoV7";
 import { PngLogo, BrowserTab } from "../components/landing/LogoV8";
 import { V9, V9_CONFIGS } from "../components/landing/LogoV9";
+import { V10, V10_CONFIGS, V10_ITEMS } from "../components/landing/LogoV10";
 
 /**
- * Rota /levas: as levas 4 a 9 do catálogo de logos numa página só,
+ * Rota /levas: as levas 4 a 10 do catálogo de logos numa página só,
  * sem trocar de versão. Página de trabalho, fora do site público.
  */
 const BLACK = "#050505";
@@ -64,6 +65,17 @@ const LEVAS = [
     name: (kit) => V9[kit.id - 1].name,
     groups: V9_CONFIGS,
     groupOf: (kit) => V9[kit.id - 1].cfg,
+    png: true,
+    min: 470,
+  },
+  {
+    v: 10,
+    title: "Leva 10",
+    sub: "A união das texturizadas (leva 8) com a leva 9. Não é um para um: são 48 combinações cruzadas, de cinco jeitos, só com os pares que encaixam. Mesmo formato final: acabamento só no logo, PNG transparente, preto e branco puros e ícone de guia.",
+    name: (kit) => V10[kit.id - 1].name,
+    groups: V10_CONFIGS,
+    groupOf: (kit) => V10[kit.id - 1].cfg,
+    items: V10_ITEMS,
     png: true,
     min: 470,
   },
@@ -138,10 +150,10 @@ const LevasPage = () => (
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1560px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-        SevenX — levas 4 a 9 juntas
+        SevenX — levas 4 a 10 juntas
       </h1>
       <p className="mt-3 max-w-3xl text-neutral-400">
-        Os 180 logos das seis levas numa página só, cada um no preto e no branco. Nas levas 8 e 9 eles são PNGs com
+        Os 228 logos das sete levas numa página só, cada um no preto e no branco. Nas levas 8 a 10 eles são PNGs com
         acabamento e aparecem também como ícone de guia do navegador. Clique em qualquer um para abrir a home com ele.
       </p>
       <nav className="mt-5 flex flex-wrap gap-2 text-sm">
@@ -167,7 +179,7 @@ const LevasPage = () => (
                 <h3 className="mb-3 mt-7 font-mono text-xs uppercase tracking-[0.18em] text-neutral-500">{title}</h3>
               )}
               <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${leva.min || 232}px, 1fr))` }}>
-                {KITS.filter((kit) => !key || leva.groupOf(kit) === key).map((kit) => (
+                {(leva.items || KITS).filter((kit) => !key || leva.groupOf(kit) === key).map((kit) => (
                   <Card key={kit.id} kit={kit} leva={leva} />
                 ))}
               </div>

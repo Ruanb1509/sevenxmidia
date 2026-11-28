@@ -6,6 +6,7 @@ import { V6, V6_CONFIGS } from "../components/landing/LogoV6";
 import { V7, V7_CONFIGS } from "../components/landing/LogoV7";
 import { PngLogo, BrowserTab, tabSrc } from "../components/landing/LogoV8";
 import { V9, V9_CONFIGS } from "../components/landing/LogoV9";
+import { V10, V10_CONFIGS, V10_ITEMS } from "../components/landing/LogoV10";
 
 /**
  * Catálogo interno dos 30 logos (rota /kits): símbolo + letra S.
@@ -18,7 +19,9 @@ const FULL = KIT_VERSION >= 4;
 // nas levas 5 e 6 cada logo é uma construção nova, com nome e ideia próprios
 const BUILT = KIT_VERSION >= 5;
 // levas 6 e 7: cada logo tem nome, ideia e grupo próprios
-const SPECS = KIT_VERSION === 9 ? V9 : KIT_VERSION >= 7 ? V7 : KIT_VERSION === 6 ? V6 : null;
+const SPECS = KIT_VERSION === 10 ? V10 : KIT_VERSION === 9 ? V9 : KIT_VERSION >= 7 ? V7 : KIT_VERSION === 6 ? V6 : null;
+// a leva 10 tem 48 logos; as outras, os 30 kits
+const ITEMS = KIT_VERSION === 10 ? V10_ITEMS : KITS;
 // levas 8 e 9: logos com acabamento só no logo, em PNG, vistos em preto e branco puros
 const FIN = KIT_VERSION >= 8;
 const PURE = { dark: "#000000", light: "#ffffff" };
@@ -46,7 +49,7 @@ const Sheet = () => (
       [WHITE, BLACK],
     ].map(([bg, fg]) => (
       <div key={bg} style={{ display: "grid", gridTemplateColumns: "repeat(6, 232px)", gap: 8, marginBottom: 8 }}>
-        {KITS.map((kit) => (
+        {ITEMS.map((kit) => (
           <div
             key={kit.id}
             style={{
@@ -76,7 +79,7 @@ const Sheet8 = () => (
   <div style={{ background: "#000", padding: 16 }}>
     {["dark", "light"].map((on) => (
       <div key={on} style={{ display: "grid", gridTemplateColumns: "repeat(6, 232px)", gap: 8, marginBottom: 8 }}>
-        {KITS.map((kit) => (
+        {ITEMS.map((kit) => (
           <div
             key={kit.id}
             style={{
@@ -108,7 +111,7 @@ const Sprite = () => (
   <>
     <style>{"html, body, #root, .App { background: transparent !important; }"}</style>
     <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 512px)", color: SPRITE === "light" ? "#000" : "#fff" }}>
-      {KITS.map((kit) => (
+      {ITEMS.map((kit) => (
         <div key={kit.id} style={{ width: 512, height: 512 }}>
           <KitLogo kit={kit} variant="bare" size={512} fg={SPRITE === "light" ? "#000" : "#fff"} />
         </div>
@@ -221,7 +224,9 @@ const KitCard = ({ kit }) => {
 // as levas 6 e 7 são agrupadas por configuração (como as peças foram combinadas)
 const groupOf = (kit) => (MIXED ? SPECS[kit.id - 1].cfg : kit.group);
 const GROUPS = MIXED
-  ? KIT_VERSION === 9
+  ? KIT_VERSION === 10
+    ? V10_CONFIGS
+    : KIT_VERSION === 9
     ? V9_CONFIGS
     : KIT_VERSION >= 7
     ? V7_CONFIGS
@@ -251,7 +256,7 @@ const KitsPage = () =>
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1500px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-        SevenX — 30 logos
+        SevenX — {ITEMS.length} logos
       </h1>
       <nav className="mt-6 flex flex-wrap gap-2">
         {KIT_VERSIONS.map(([n, label]) => (
@@ -269,16 +274,17 @@ const KitsPage = () =>
         ))}
       </nav>
       <p className="mt-4 max-w-3xl text-neutral-400">
-        Trinta logos por versão. As versões ficam todas guardadas: troque acima. Cada card mostra o
-        logo no preto, no branco, como ícone, em uma cor só e nos tamanhos pequenos, mais o print da
-        home com ele aplicado.
+        {ITEMS.length} logos nesta versão. As versões ficam todas guardadas: troque acima.{" "}
+        {FIN
+          ? "Cada card mostra o PNG no preto puro e no branco puro, como ícone de guia do navegador e nos tamanhos de 16 a 64 px."
+          : "Cada card mostra o logo no preto, no branco, como ícone, em uma cor só e nos tamanhos pequenos, mais o print da home com ele aplicado."}
       </p>
 
       {GROUPS.map(([group, title]) => (
         <section key={group}>
           <h3 className="mb-5 mt-12 font-mono text-xs uppercase tracking-[0.2em] text-neutral-500">{title}</h3>
           <div className="grid gap-6 xl:grid-cols-2">
-            {KITS.filter((k) => groupOf(k) === group).map((kit) => (
+            {ITEMS.filter((k) => groupOf(k) === group).map((kit) => (
               <KitCard key={kit.id} kit={kit} />
             ))}
           </div>

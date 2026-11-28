@@ -591,8 +591,12 @@ export const KITS = [
 
 /** Kit pedido na URL (?kit=N, de 1 a 30). Sem parâmetro: null (visual padrão). */
 export const getActiveKit = () => {
-  const n = Number(new URLSearchParams(window.location.search).get("kit"));
-  return n >= 1 && n <= KITS.length ? KITS[n - 1] : null;
+  const q = new URLSearchParams(window.location.search);
+  const n = Number(q.get("kit"));
+  if (n >= 1 && n <= KITS.length) return KITS[n - 1];
+  // a leva 10 tem mais logos que kits: o item só carrega o número (cores e paleta vêm do desenho)
+  if (Number(q.get("v")) === 10 && n > KITS.length && n <= 60) return { ...KITS[(n - 1) % KITS.length], id: n };
+  return null;
 };
 
 /** Variáveis CSS que o kit aplica na raiz da landing. */
