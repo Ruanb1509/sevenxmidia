@@ -21,7 +21,7 @@ const FULL = KIT_VERSION >= 4;
 const BUILT = KIT_VERSION >= 5;
 // levas 6 e 7: cada logo tem nome, ideia e grupo próprios
 const SPECS = KIT_VERSION === 10 ? V10 : KIT_VERSION === 9.5 ? V9B : KIT_VERSION === 9 ? V9 : KIT_VERSION >= 7 ? V7 : KIT_VERSION === 6 ? V6 : null;
-// as levas 9.5 e 10 têm 48 logos; as outras, os 30 kits
+// as levas 9.5 e 10 têm mais logos que kits (48 e 78); as outras, os 30 kits
 const ITEMS = KIT_VERSION === 10 ? V10_ITEMS : KIT_VERSION === 9.5 ? V9B_ITEMS : KITS;
 // levas 8 e 9: logos com acabamento só no logo, em PNG, vistos em preto e branco puros
 const FIN = KIT_VERSION >= 8;

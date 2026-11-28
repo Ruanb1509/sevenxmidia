@@ -1,8 +1,8 @@
 import React from "react";
 import { KITS } from "./kits";
 import { TONES } from "./LogoV4";
-import { H, W, K, n, pts, SW, XO, TW, heavyS } from "./LogoV5";
-import { heavy, sil5, X_UNION, within, solid } from "./LogoV7";
+import { H, W, K, n, pts, SW, XO, XW, BW, TW, heavyS, heavyX } from "./LogoV5";
+import { V7, heavy, sil5, X_UNION, within, solid, rowsOf, dot, diamond } from "./LogoV7";
 import { Finish } from "./LogoV8";
 import { V9 } from "./LogoV9";
 
@@ -26,6 +26,10 @@ export const V10_CONFIGS = [
   ["U", "O símbolo por baixo das letras da leva 9"],
   ["T", "O símbolo por cima, como textura · a retícula é feita de mini-símbolos"],
   ["P", "O símbolo como ponto final das letras da leva 9"],
+  ["Z", "Do 49 em diante · Halftone por baixo, nas cores da Halftone: contorno na cor do texto, retícula bordô deslocada atrás"],
+  ["ZX", "Halftone por baixo com o símbolo no lugar de uma letra · a mesma retícula atravessa letra e símbolo"],
+  ["ZU", "O símbolo em retícula por baixo das letras lisas"],
+  ["ZL", "Sombra longa em retícula · letras lisas na cor do texto, e a retícula bordô escorrendo por baixo, para a direita"],
 ];
 
 /** Um símbolo da leva 0 num quadrado de lado U com canto em (x, y). */
@@ -202,6 +206,260 @@ const ku = (sym, i, a, b, opt) => ({ cfg: "U", src: a, name: `${nm(i)} sobre ${s
 const kt = (sym, form, a, b) => ({ cfg: "T", src: a, name: `Retícula de ${sym}`, idea: `Sobre ${FORM[form]}, o topo cheio numa cor e, por cima, a retícula feita de mini-símbolos ${sym} em outra.`, draw: tone(sym, form, a, b) });
 const kp = (i, sym, a, b) => ({ cfg: "P", src: a, name: `${nm(i)} + ponto ${sym}`, idea: `As letras do ${nm(i)} (leva 9) com o símbolo ${sym} da leva 0 como ponto final, em outra cor.`, draw: dotted(i, sym, a, b) });
 
+// ════════════════════════════════════════════════════════════════════
+// Do 49 em diante: cores padronizadas (as da Halftone: bordô → rosa, kit 25,
+// mais a cor do texto) e mesclas adaptadas para virar uma peça só.
+// As 48 primeiras não foram alteradas.
+// ════════════════════════════════════════════════════════════════════
+const INK = 25; // kit das cores da Halftone
+
+// retículas de losangos (a assinatura da Halftone), para qualquer largura
+const HD = [3.6, 3.6, 3.6, 2.95, 2.5, 2.15, 1.9, 1.7];
+const dia = (w, size) => {
+  const p = 3.5;
+  const out = [];
+  for (let j = 0; j < 9; j += 1) {
+    for (let i = -1; i < Math.ceil(w / p) + 2; i += 1) {
+      const cx = (j % 2 ? p / 2 : 0) + i * p + p / 2;
+      const cy = j * p + p / 2;
+      const d = size(cx, cy, j);
+      if (d > 0) out.push(diamond(cx, cy, d, `${i}_${j}`));
+    }
+  }
+  return out;
+};
+const PAT = {
+  down: (w) => dia(w, (x, y, j) => HD[j] || 0),
+  up: (w) => dia(w, (x, y, j) => HD[7 - j] || 0),
+  belt: (w) => dia(w, (x, y, j) => [3.6, 3.6, 2.7, 1.9, 1.9, 2.7, 3.6, 3.6][j] || 0),
+  side: (w) => dia(w, (x) => { const d = Math.abs(x - w / 2); return d < 7 ? 3.6 : Math.max(1.5, 3.6 - ((d - 7) / (w / 2 - 7)) * 2.1); }),
+  lace: (w) => (
+    <>
+      {solid(w, -4, H + 4)}
+      {[0, 0, 0.55, 0.85, 1.15, 1.42, 1.66, 1.9].flatMap((d, j) =>
+        d
+          ? Array.from({ length: Math.ceil(w / 3.5) + 3 }, (_, i) => {
+              const cx = (j % 2 ? 1.75 : 0) + (i - 1) * 3.5 + 1.75;
+              const cy = j * 3.5 + 1.75;
+              return <polygon key={`${i}_${j}`} points={pts([[cx, cy - d], [cx + d, cy], [cx, cy + d], [cx - d, cy]])} fill={K} />;
+            })
+          : []
+      )}
+    </>
+  ),
+  dots: (w) => {
+    const r = [2.0, 1.72, 1.48, 1.27, 1.08, 0.92];
+    return (
+      <>
+        {solid(w, -4, 9.4)}
+        {rowsOf({ w, ys: r.map((_, j) => 11.3 + j * 2.944), dx: 3.4, cell: (x, y, j, k) => dot(x, y, r[j], k) })}
+      </>
+    );
+  },
+  lines: (w) => {
+    const gaps = [0.75, 0.95, 1.2, 1.4, 1.65, 1.9];
+    const bands = [2.4, 2.0, 1.65, 1.3, 1.0, 0.75];
+    let y = 8.6;
+    return (
+      <>
+        {solid(w, -4, 8.6)}
+        {bands.map((b, k) => {
+          y += gaps[k];
+          const el = <rect key={k} x="-4" y={n(y)} width={n(w + 8)} height={b} fill={W} />;
+          y += b;
+          return el;
+        })}
+      </>
+    );
+  },
+  // os anéis do Orbit halftone (leva 8), que vêm prontos para a largura das letras pesadas
+  rings: (w, id) => {
+    const d = V7[0].draw({ id: `${id}r` });
+    return (
+      <>
+        {React.Children.toArray(d.el.props.children)[1].props.children}
+        <rect x="-4" y="25.9" width={n(w + 8)} height="12" fill={K} />
+      </>
+    );
+  },
+};
+
+// formas para o contorno + retícula por baixo
+const withSymX = (sym) => () => ({
+  el: (
+    <>
+      {heavyS()}
+      {symEl(sym, SW + 2.6, 0, H)}
+    </>
+  ),
+  w: SW + 2.6 + H,
+});
+const withSymS = (sym) => () => ({
+  el: (
+    <>
+      {symEl(sym, 0, 0, H)}
+      {heavyX(H + 2.6, XW, BW)}
+    </>
+  ),
+  w: H + 2.6 + XW,
+});
+
+// filtros: contorno suave de uma forma qualquer, e folga em volta dela
+const edge = (key, w, h, kind) => (
+  <filter id={key} filterUnits="userSpaceOnUse" x="-4" y="-4" width={n(w + 8)} height={n(h + 8)} colorInterpolationFilters="sRGB">
+    <feColorMatrix type="luminanceToAlpha" result="l" />
+    <feComponentTransfer in="l" result="t">
+      <feFuncA type="linear" slope="6" intercept="-0.6" />
+    </feComponentTransfer>
+    <feGaussianBlur in="t" stdDeviation={kind === "ring" ? 0.85 : 1.05} result="b" />
+    <feComponentTransfer in="b" result="d">
+      <feFuncA type="linear" slope="9" intercept="-1.3" />
+    </feComponentTransfer>
+    {kind === "ring" ? (
+      <>
+        <feComponentTransfer in="b" result="e">
+          <feFuncA type="linear" slope="9" intercept="-6.7" />
+        </feComponentTransfer>
+        <feComposite in="d" in2="e" operator="out" result="o" />
+        <feFlood floodColor="#fff" result="f" />
+        <feComposite in="f" in2="o" operator="in" />
+      </>
+    ) : (
+      <feColorMatrix in="d" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
+    )}
+  </filter>
+);
+
+// Z: contorno na cor do texto por cima; atrás, deslocada, a forma preenchida com a retícula bordô
+const zUnder = (silFn, pat) => ({ id }) => {
+  const o = 2.5;
+  const a = 0.8;
+  const s1 = silFn(`${id}a`);
+  const s2 = silFn(`${id}b`);
+  const w = s1.w + o + 2 * a;
+  const h = H + o + 2 * a;
+  return {
+    w,
+    h,
+    layers: [
+      { src: INK, gbox: [a + o, a + o, w, h], el: <g transform={`translate(${a + o} ${a + o})`}>{within(id, s1.el, PAT[pat](s1.w, id), s1.w, H)}</g> },
+      {
+        fg: true,
+        el: (
+          <g transform={`translate(${a} ${a})`}>
+            {edge(`e${id}`, s1.w, H, "ring")}
+            <g filter={`url(#e${id})`}>{s2.el}</g>
+          </g>
+        ),
+      },
+    ],
+  };
+};
+
+// ZU: letras lisas na cor do texto; por baixo, o símbolo grande preenchido com a retícula bordô
+const zBehind = (sym, silFn, U = 42) => ({ id }) => {
+  const L1 = silFn(`${id}a`);
+  const L2 = silFn(`${id}b`);
+  const w = Math.max(L1.w, U);
+  const h = Math.max(H, U);
+  const at = `translate(${n((w - L1.w) / 2)} ${n((h - H) / 2)})`;
+  const sx = (w - U) / 2;
+  const sy = (h - U) / 2;
+  const fill = dia(w, (x, y) => { const t = (y - sy) / U; return t < 0.34 ? 3.6 : Math.max(1.5, 3.6 - ((t - 0.34) / 0.66) * 2.2); });
+  const rows = [];
+  // a retícula precisa cobrir a altura do símbolo (mais alta que as letras)
+  for (let j = 9; j < Math.ceil(h / 3.5) + 1; j += 1) {
+    for (let i = -1; i < Math.ceil(w / 3.5) + 2; i += 1) {
+      const cx = (j % 2 ? 1.75 : 0) + i * 3.5 + 1.75;
+      const cy = j * 3.5 + 1.75;
+      const t = (cy - sy) / U;
+      rows.push(diamond(cx, cy, Math.max(1.5, 3.6 - ((t - 0.34) / 0.66) * 2.2), `x${i}_${j}`));
+    }
+  }
+  return {
+    w,
+    h,
+    layers: [
+      {
+        src: INK,
+        el: (
+          <>
+            {edge(`g${id}`, w, h, "gap")}
+            {within(id, symEl(sym, sx, sy, U), [...fill, ...rows], w, h)}
+            <g filter={`url(#g${id})`}>
+              <g transform={at}>{L2.el}</g>
+            </g>
+          </>
+        ),
+      },
+      { fg: true, el: <g transform={at}>{L1.el}</g> },
+    ],
+  };
+};
+
+const PNAME = { down: "retícula descendo", up: "retícula subindo", belt: "cinto de retícula", side: "retícula abrindo para os lados", lace: "renda de furos", dots: "pontos em colmeia", lines: "listras que afinam", rings: "anéis do Orbit" };
+const kz = (label, silFn, pat) => ({ cfg: "Z", src: INK, name: `Por baixo · ${label}`, idea: `Contorno d${label.startsWith("letras") ? "as" : "a"} ${label} na cor do texto; atrás, deslocada, a mesma forma preenchida com ${PNAME[pat]} nas cores da Halftone.`, draw: zUnder(silFn, pat) });
+const kzx = (sym, pat = "down") => ({ cfg: "ZX", src: INK, name: `Por baixo · S + ${sym}`, idea: `O símbolo ${sym} da leva 0 no lugar do X, adaptado: o mesmo contorno fecha o S e o símbolo, e a mesma ${PNAME[pat]} atravessa os dois por baixo.`, draw: zUnder(withSymX(sym), pat) });
+const kzs = (sym, pat = "down") => ({ cfg: "ZX", src: INK, name: `Por baixo · ${sym} + X`, idea: `O símbolo ${sym} da leva 0 no lugar do S, adaptado: o mesmo contorno fecha o símbolo e o X, e a mesma ${PNAME[pat]} atravessa os dois por baixo.`, draw: zUnder(withSymS(sym), pat) });
+const kzu = (sym, form, U) => ({ cfg: "ZU", src: INK, name: `${sym} em retícula por baixo`, idea: `Letras lisas na cor do texto (${FORM[form]}); por baixo, o símbolo ${sym} da leva 0, grande, preenchido com a retícula da Halftone.`, draw: zBehind(sym, SIL[form], U) });
+
+// ZL: letras lisas na cor do texto; por baixo, a sombra longa das próprias letras, em retícula bordô
+const LONG = 6.9;
+// arrasta a forma na diagonal (63 cópias a cada 0,11), dobrando o alcance a cada etapa
+const smear = (key, w, h) => (
+  <filter id={key} filterUnits="userSpaceOnUse" x="-4" y="-4" width={n(w + 8)} height={n(h + 8)} colorInterpolationFilters="sRGB">
+    <feColorMatrix type="luminanceToAlpha" result="s0" />
+    {[0.11, 0.22, 0.44, 0.88, 1.76, 3.52].map((d, k) => (
+      <React.Fragment key={k}>
+        <feOffset in={`s${k}`} dx={d} dy={d} result={`o${k}`} />
+        <feMerge result={`s${k + 1}`}>
+          <feMergeNode in={`s${k}`} />
+          <feMergeNode in={`o${k}`} />
+        </feMerge>
+      </React.Fragment>
+    ))}
+    <feFlood floodColor="#fff" result="f" />
+    <feComposite in="f" in2="s6" operator="in" />
+  </filter>
+);
+const zLong = (silFn) => ({ id }) => {
+  const L1 = silFn(`${id}a`);
+  const L2 = silFn(`${id}b`);
+  const L3 = silFn(`${id}c`);
+  const w = L1.w + LONG;
+  const h = H + LONG;
+  const p = 3.5;
+  const fill = [];
+  for (let j = 0; j < Math.ceil(h / p) + 1; j += 1) {
+    for (let i = -1; i < Math.ceil(w / p) + 2; i += 1) {
+      const cx = (j % 2 ? p / 2 : 0) + i * p + p / 2;
+      const cy = j * p + p / 2;
+      const t = cy / h;
+      fill.push(diamond(cx, cy, t < 0.3 ? 3.6 : Math.max(1.35, 3.6 - ((t - 0.3) / 0.7) * 2.35), `${i}_${j}`));
+    }
+  }
+  return {
+    w,
+    h,
+    layers: [
+      {
+        src: INK,
+        el: (
+          <>
+            {smear(`m${id}`, w, h)}
+            {edge(`g${id}`, w, h, "gap")}
+            {within(id, <g filter={`url(#m${id})`}>{L3.el}</g>, fill, w, h)}
+            <g filter={`url(#g${id})`}>{L2.el}</g>
+          </>
+        ),
+      },
+      { fg: true, el: L1.el },
+    ],
+  };
+};
+const kl = (label, silFn) => ({ cfg: "ZL", src: INK, name: `Sombra longa · ${label}`, idea: `${label[0].toUpperCase()}${label.slice(1)} lisa${label.startsWith("letras") ? "s" : ""} na cor do texto; por baixo, a própria forma arrastada na diagonal vira uma sombra longa em retícula, nas cores da Halftone.`, draw: zLong(silFn) });
+const klx = (sym) => ({ cfg: "ZL", src: INK, name: `Sombra longa · S + ${sym}`, idea: `O S e, no lugar do X, o símbolo ${sym} da leva 0, lisos na cor do texto; uma sombra longa só, em retícula nas cores da Halftone, sai dos dois.`, draw: zLong(withSymX(sym)) });
+
 export const V10 = [
   // ═════ X: o símbolo no lugar do X ═════
   kx(16, "Striped X", 22, 12),
@@ -260,6 +518,44 @@ export const V10 = [
   kp(29, "Orbit", 27, 15),
   kp(18, "Open Asterisk", 25, 5),
   kp(16, "Violet Trio", 22, 26),
+
+  // ═════ Z (49–58): Halftone por baixo, nas cores da Halftone ═════
+  kz("ligadura", SIL.bridge, "down"),
+  kz("letras encaixadas", SIL.locked, "down"),
+  kz("letra gorda", SIL.pillow, "down"),
+  kz("letra chanfrada", SIL.octa, "up"),
+  kz("letra pesada, abrindo para os lados", SIL.heavy, "side"),
+  kz("letra pesada, com cinto", SIL.heavy, "belt"),
+  kz("letra pesada, em renda", SIL.heavy, "lace"),
+  kz("letra pesada, em pontos", SIL.heavy, "dots"),
+  kz("letra pesada, em listras", SIL.heavy, "lines"),
+  kz("letra pesada, em anéis", SIL.heavy, "rings"),
+
+  // ═════ ZX (59–66): Halftone por baixo com o símbolo no lugar de uma letra ═════
+  kzx("Wedges"),
+  kzx("Cut Square"),
+  kzx("Hot Pillow"),
+  kzx("Heptagon"),
+  kzx("Weave"),
+  kzx("Vermilion Ribbon", "belt"),
+  kzx("Oxblood Diamonds", "up"),
+  kzs("Aurora Slide"),
+
+  // ═════ ZU (67–72): o símbolo em retícula por baixo das letras lisas ═════
+  kzu("Oxblood Diamonds", "heavy", 46),
+  kzu("Cut Square", "heavy", 42),
+  kzu("Wedges", "heavy", 44),
+  kzu("Amber Petals", "bridge", 42),
+  kzu("Quadrants", "heavy", 42),
+  kzu("Violet Trio", "locked", 44),
+
+  // ═════ ZL (73–78): sombra longa em retícula ═════
+  kl("letra pesada", SIL.heavy),
+  kl("ligadura", SIL.bridge),
+  kl("letras encaixadas", SIL.locked),
+  kl("letra gorda", SIL.pillow),
+  klx("Hot Pillow"),
+  klx("Quincunx"),
 ];
 
 /** Itens da leva 10 (ela tem mais de 30 logos, então não usa a lista de kits). */

@@ -116,7 +116,7 @@ const LEVAS = [
   {
     v: 10,
     title: "Leva 10",
-    sub: "A leva 0 (os 30 símbolos, sem letra) mesclada com a leva 9. O símbolo entra no lugar do X, no lugar do S, por baixo das letras, por cima como textura ou como ponto final. Nenhum é monocromático: letras e símbolo têm cores diferentes, e nenhuma dupla de cores se repete.",
+    sub: "A leva 0 (os 30 símbolos, sem letra) mesclada com a leva 9. O símbolo entra no lugar do X, no lugar do S, por baixo das letras, por cima como textura ou como ponto final. Nenhum é monocromático: letras e símbolo têm cores diferentes, e nenhuma dupla de cores se repete. Do 49 em diante as cores são padronizadas nas da Halftone (bordô → rosa, mais a cor do texto) e as mesclas seguem a ideia da Halftone por baixo.",
     name: (kit) => V10[kit.id - 1].name,
     groups: V10_CONFIGS,
     groupOf: (kit) => V10[kit.id - 1].cfg,
