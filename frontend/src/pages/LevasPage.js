@@ -10,13 +10,21 @@ import { V9, V9_CONFIGS } from "../components/landing/LogoV9";
 import { V10, V10_CONFIGS, V10_ITEMS } from "../components/landing/LogoV10";
 
 /**
- * Rota /levas: as levas 1 a 10 do catálogo de logos numa página só,
+ * Rota /levas: as levas 0 a 10 do catálogo de logos numa página só,
  * sem trocar de versão. Página de trabalho, fora do site público.
  */
 const BLACK = "#050505";
 const WHITE = "#fafafa";
 
 const LEVAS = [
+  {
+    v: 0,
+    title: "Leva 0",
+    sub: "Só os símbolos, sem letra: os 30 logos como eram antes de entrar o S. Não tem home própria (nas levas 1 a 3 eles aparecem junto com o S).",
+    name: (kit) => kit.name,
+    symbols: true,
+    min: 360,
+  },
   {
     v: 1,
     title: "Leva 1",
@@ -115,14 +123,27 @@ const Tile = ({ bg, fg, children }) => (
   </div>
 );
 
+// ícone só com o símbolo: quadrado na cor do kit (ou branco, nos kits preto e branco)
+const SymbolIcon = ({ kit }) => {
+  const grad = kit.grad ? `linear-gradient(135deg, ${kit.grad[0]}, ${kit.grad[1]})` : null;
+  const flat = kit.colors ? kit.tileBg || (kit.colors.a === "fg" ? "#111111" : kit.colors.a) : "#fafafa";
+  const on = kit.tileColors ? kit.tileColors.a : kit.colors ? kit.tileOn || "#ffffff" : "#050505";
+  return (
+    <span
+      style={{ width: 84, height: 84, borderRadius: 20, display: "inline-flex", alignItems: "center", justifyContent: "center", background: (kit.colors && !kit.tileBg && grad) || flat }}
+    >
+      <KitLogo kit={kit} variant="symbol" mono size={58} fg={on} under={kit.grad && !kit.tileBg ? kit.grad[0] : flat} v={1} />
+    </span>
+  );
+};
+
 const Card = ({ kit, leva }) => {
   const { Logo } = leva;
+  const Box = leva.symbols ? "div" : "a";
+  const link = leva.symbols ? {} : { href: `/?kit=${kit.id}&v=${leva.v}`, target: "_blank", rel: "noreferrer", title: "Abrir a home com este logo" };
   return (
-    <a
-      href={`/?kit=${kit.id}&v=${leva.v}`}
-      target="_blank"
-      rel="noreferrer"
-      title="Abrir a home com este logo"
+    <Box
+      {...link}
       className="group block rounded-2xl border border-neutral-800 bg-neutral-950 p-3 transition-colors hover:border-neutral-500"
     >
       <div className="mb-2.5 flex min-h-[2.4rem] items-start justify-between gap-2">
@@ -131,10 +152,22 @@ const Card = ({ kit, leva }) => {
           {leva.name(kit)}
         </span>
         <span className="shrink-0 font-mono text-[10px] uppercase tracking-widest text-neutral-600 group-hover:text-white">
-          home ↗
+          {leva.symbols ? "" : "home ↗"}
         </span>
       </div>
-      {leva.legacy ? (
+      {leva.symbols ? (
+        <div className="flex gap-2">
+          <Tile bg="#000" fg="#fff">
+            <KitLogo kit={kit} variant="symbol" size={76} fg="#fff" under="#000" v={1} />
+          </Tile>
+          <Tile bg="#fff" fg="#000">
+            <KitLogo kit={kit} variant="symbol" size={76} fg="#000" under="#fff" v={1} />
+          </Tile>
+          <Tile bg="#0c0c0c" fg="#fff">
+            <SymbolIcon kit={kit} />
+          </Tile>
+        </div>
+      ) : leva.legacy ? (
         <div className="flex gap-2">
           <Tile bg="#000" fg="#fff">
             <KitLogo kit={kit} variant="bare" size={84} fg="#fff" under="#000" v={leva.v} />
@@ -179,7 +212,7 @@ const Card = ({ kit, leva }) => {
           </Tile>
         </div>
       )}
-    </a>
+    </Box>
   );
 };
 
@@ -187,10 +220,10 @@ const LevasPage = () => (
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1560px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-        SevenX — levas 1 a 10 juntas
+        SevenX — levas 0 a 10 juntas
       </h1>
       <p className="mt-3 max-w-3xl text-neutral-400">
-        Os 318 logos das dez levas numa página só, cada um no preto e no branco (nas levas 1 a 3, também como
+        Os 348 logos das onze levas numa página só, cada um no preto e no branco (nas levas 1 a 3, também como
         ícone). Nas levas 8 a 10 eles são PNGs com
         acabamento e aparecem também como ícone de guia do navegador. Clique em qualquer um para abrir a home com ele.
       </p>
