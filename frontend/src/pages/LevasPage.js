@@ -4,9 +4,10 @@ import { Layered } from "../components/landing/LogoV4";
 import { Built, V5 } from "../components/landing/LogoV5";
 import { Mixed, V6, V6_CONFIGS } from "../components/landing/LogoV6";
 import { Remix, V7, V7_CONFIGS } from "../components/landing/LogoV7";
+import { PngLogo, BrowserTab } from "../components/landing/LogoV8";
 
 /**
- * Rota /levas: as levas 4, 5, 6 e 7 do catálogo de logos numa página só,
+ * Rota /levas: as levas 4 a 8 do catálogo de logos numa página só,
  * sem trocar de versão. Página de trabalho, fora do site público.
  */
 const BLACK = "#050505";
@@ -45,6 +46,16 @@ const LEVAS = [
     groups: V7_CONFIGS,
     groupOf: (kit) => V7[kit.id - 1].cfg,
   },
+  {
+    v: 8,
+    title: "Leva 8",
+    sub: "Os mesmos 30 logos da leva 7 com acabamento só no logo (grão, luz e relevo), exportados em PNG de fundo transparente. Cada um no preto puro, no branco puro e como ícone de guia do navegador.",
+    name: (kit) => V7[kit.id - 1].name,
+    groups: V7_CONFIGS,
+    groupOf: (kit) => V7[kit.id - 1].cfg,
+    png: true,
+    min: 470,
+  },
 ];
 
 const Tile = ({ bg, fg, children }) => (
@@ -75,14 +86,39 @@ const Card = ({ kit, leva }) => {
           home ↗
         </span>
       </div>
-      <div className="flex gap-2">
-        <Tile bg={BLACK} fg={WHITE}>
-          <Logo kit={kit} size={84} />
-        </Tile>
-        <Tile bg={WHITE} fg={BLACK}>
-          <Logo kit={kit} size={84} />
-        </Tile>
-      </div>
+      {leva.png ? (
+        <div className="flex items-stretch gap-2">
+          {["dark", "light"].map((on) => (
+            <div
+              key={on}
+              className="flex items-center justify-center rounded-xl"
+              style={{ width: 112, height: 112, flexShrink: 0, background: on === "dark" ? "#000" : "#fff", border: "1px solid rgba(128,128,128,0.25)" }}
+            >
+              <PngLogo kit={kit} on={on} size={92} />
+            </div>
+          ))}
+          <div className="flex min-w-0 flex-1 flex-col justify-between">
+            {["dark", "light"].map((on) => (
+              <div
+                key={on}
+                className="flex items-end rounded-xl px-2 pt-3"
+                style={{ height: 52, background: on === "dark" ? "#000" : "#fff", border: "1px solid rgba(128,128,128,0.25)" }}
+              >
+                <BrowserTab kit={kit} dark={on === "dark"} />
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="flex gap-2">
+          <Tile bg={BLACK} fg={WHITE}>
+            <Logo kit={kit} size={84} />
+          </Tile>
+          <Tile bg={WHITE} fg={BLACK}>
+            <Logo kit={kit} size={84} />
+          </Tile>
+        </div>
+      )}
     </a>
   );
 };
@@ -91,11 +127,11 @@ const LevasPage = () => (
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1560px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-        SevenX — levas 4, 5, 6 e 7 juntas
+        SevenX — levas 4 a 8 juntas
       </h1>
       <p className="mt-3 max-w-3xl text-neutral-400">
-        Os 120 logos das quatro levas numa página só, cada um no preto e no branco. Clique em qualquer um para
-        abrir a home com ele aplicado.
+        Os 150 logos das cinco levas numa página só, cada um no preto e no branco. Na leva 8 eles são PNGs com
+        acabamento e aparecem também como ícone de guia do navegador. Clique em qualquer um para abrir a home com ele.
       </p>
       <nav className="mt-5 flex flex-wrap gap-2 text-sm">
         {LEVAS.map((l) => (
@@ -119,7 +155,7 @@ const LevasPage = () => (
               {title && (
                 <h3 className="mb-3 mt-7 font-mono text-xs uppercase tracking-[0.18em] text-neutral-500">{title}</h3>
               )}
-              <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(232px, 1fr))" }}>
+              <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${leva.min || 232}px, 1fr))` }}>
                 {KITS.filter((kit) => !key || leva.groupOf(kit) === key).map((kit) => (
                   <Card key={kit.id} kit={kit} leva={leva} />
                 ))}

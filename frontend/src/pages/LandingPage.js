@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Check, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import LandingNav from "../components/landing/LandingNav";
 import { Wordmark, KitLogo } from "../components/landing/Logo";
 import { getActiveKit, kitStyle } from "../components/landing/kits";
-import { themeKit } from "../components/landing/Logo";
+import { themeKit, KIT_VERSION } from "../components/landing/Logo";
+import { tabSrc } from "../components/landing/LogoV8";
 import ImpressionMatrix from "../components/landing/ImpressionMatrix";
 import RoutingCanvas from "../components/landing/RoutingCanvas";
 import {
@@ -229,6 +230,19 @@ const LandingPage = () => {
   const [active, setActive] = useState(0);
   // Só existe kit quando a URL traz ?kit=N (catálogo); senão, visual padrão
   const [kit] = useState(getActiveKit);
+  // Leva 8: o logo escolhido vira o ícone da guia do navegador enquanto a home está aberta
+  useEffect(() => {
+    const link = document.querySelector('link[rel="icon"]');
+    if (!kit || KIT_VERSION !== 8 || !link) return undefined;
+    const prev = { href: link.getAttribute("href"), type: link.getAttribute("type") };
+    const dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    link.setAttribute("type", "image/png");
+    link.setAttribute("href", tabSrc(kit, dark ? "dark" : "light"));
+    return () => {
+      link.setAttribute("href", prev.href);
+      if (prev.type) link.setAttribute("type", prev.type);
+    };
+  }, [kit]);
 
   const handleCheckout = (planType) => {
     try {
