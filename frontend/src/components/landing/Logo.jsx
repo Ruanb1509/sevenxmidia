@@ -396,10 +396,12 @@ const Block = ({ kit, size, mono, colors, markBg }) => {
  *  - variant "symbol": só o símbolo, sem o S (referência)
  *  - mono: ignora as cores do kit e usa só fg/bg (versões preto e branco)
  */
-export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg, under }) => {
+export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg, under, v }) => {
+  // v: versão (leva) a desenhar; sem ele, vale a da URL
+  const ver = v || KIT_VERSION;
   // Levas 8 a 10: logo com acabamento. A textura fica só no logo; o fundo é sempre neutro.
-  if (KIT_VERSION >= 8) {
-    const Fin = KIT_VERSION === 10 ? Finished10 : KIT_VERSION === 9 ? Finished9 : Finished;
+  if (ver >= 8) {
+    const Fin = ver === 10 ? Finished10 : ver === 9 ? Finished9 : Finished;
     if (variant === "tile") {
       return (
         <span
@@ -430,15 +432,15 @@ export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg
   }
 
   // Levas 4 a 7: o logo já é colorido por dentro, sempre sobre fundo neutro
-  const Full = KIT_VERSION === 7 ? Remix : KIT_VERSION === 6 ? Mixed : KIT_VERSION === 5 ? Built : Layered;
-  if (KIT_VERSION >= 5 && variant === "symbol") {
+  const Full = ver === 7 ? Remix : ver === 6 ? Mixed : ver === 5 ? Built : Layered;
+  if (ver >= 5 && variant === "symbol") {
     return (
       <span role="img" aria-label="SevenX" style={{ display: "inline-flex", flexShrink: 0, color: fg || "hsl(var(--foreground))" }}>
         <Full kit={kit} size={size} mono />
       </span>
     );
   }
-  if (KIT_VERSION >= 4 && variant !== "symbol") {
+  if (ver >= 4 && variant !== "symbol") {
     if (variant === "bare") {
       return (
         <span role="img" aria-label="SevenX" style={{ display: "inline-flex", flexShrink: 0, color: fg || "hsl(var(--foreground))" }}>
@@ -475,8 +477,8 @@ export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg
       <span role="img" aria-label="SevenX" style={{ display: "inline-flex", flexShrink: 0, color: fg || "hsl(var(--foreground))" }}>
         {variant === "symbol" ? (
           <SymbolSvg kit={kit} mono={mono} markBg={markBg} style={{ width: size, height: size }} />
-        ) : KIT_VERSION >= 2 ? (
-          KIT_VERSION === 3 ? (
+        ) : ver >= 2 ? (
+          ver === 3 ? (
             <Block kit={kit} size={size} mono={mono} markBg={markBg} />
           ) : (
             <Fused kit={kit} size={size} mono={mono} markBg={markBg} />
@@ -513,9 +515,9 @@ export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg
         color: on,
       }}
     >
-      {KIT_VERSION === 3 ? (
+      {ver === 3 ? (
         <Block kit={kit} size={size * 0.92} mono={!kit.tileColors || mono} colors={mono ? null : kit.tileColors} markBg={markBg} />
-      ) : KIT_VERSION === 2 ? (
+      ) : ver === 2 ? (
         <Fused kit={kit} size={size * 0.76} mono={!kit.tileColors || mono} colors={mono ? null : kit.tileColors} markBg={markBg} />
       ) : (
         <Combo kit={kit} size={size * 0.7} mono={!kit.tileColors || mono} colors={mono ? null : kit.tileColors} markBg={markBg} />

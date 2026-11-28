@@ -1,5 +1,6 @@
 import React from "react";
 import { KITS } from "../components/landing/kits";
+import { KitLogo } from "../components/landing/Logo";
 import { Layered } from "../components/landing/LogoV4";
 import { Built, V5 } from "../components/landing/LogoV5";
 import { Mixed, V6, V6_CONFIGS } from "../components/landing/LogoV6";
@@ -9,13 +10,37 @@ import { V9, V9_CONFIGS } from "../components/landing/LogoV9";
 import { V10, V10_CONFIGS, V10_ITEMS } from "../components/landing/LogoV10";
 
 /**
- * Rota /levas: as levas 4 a 10 do catálogo de logos numa página só,
+ * Rota /levas: as levas 1 a 10 do catálogo de logos numa página só,
  * sem trocar de versão. Página de trabalho, fora do site público.
  */
 const BLACK = "#050505";
 const WHITE = "#fafafa";
 
 const LEVAS = [
+  {
+    v: 1,
+    title: "Leva 1",
+    sub: "O símbolo compondo o S: como expoente, no canto, saindo do meio, vazado ou por dentro.",
+    name: (kit) => kit.name,
+    legacy: true,
+    min: 360,
+  },
+  {
+    v: 2,
+    title: "Leva 2",
+    sub: "S e símbolo fundidos numa peça só: o símbolo entra por cima da ponta do S, com tons de opacidade.",
+    name: (kit) => kit.name,
+    legacy: true,
+    min: 360,
+  },
+  {
+    v: 3,
+    title: "Leva 3",
+    sub: "Bloco em grade: o S à esquerda e, à direita, o símbolo sobre o x.",
+    name: (kit) => kit.name,
+    legacy: true,
+    min: 360,
+  },
   {
     v: 4,
     title: "Leva 4",
@@ -109,7 +134,19 @@ const Card = ({ kit, leva }) => {
           home ↗
         </span>
       </div>
-      {leva.png ? (
+      {leva.legacy ? (
+        <div className="flex gap-2">
+          <Tile bg="#000" fg="#fff">
+            <KitLogo kit={kit} variant="bare" size={84} fg="#fff" under="#000" v={leva.v} />
+          </Tile>
+          <Tile bg="#fff" fg="#000">
+            <KitLogo kit={kit} variant="bare" size={84} fg="#000" under="#fff" v={leva.v} />
+          </Tile>
+          <Tile bg="#0c0c0c" fg="#fff">
+            {kit.colors ? <KitLogo kit={kit} size={84} v={leva.v} /> : <KitLogo kit={kit} mono size={84} bg="#fafafa" fg="#050505" v={leva.v} />}
+          </Tile>
+        </div>
+      ) : leva.png ? (
         <div className="flex items-stretch gap-2">
           {["dark", "light"].map((on) => (
             <div
@@ -150,10 +187,11 @@ const LevasPage = () => (
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1560px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-        SevenX — levas 4 a 10 juntas
+        SevenX — levas 1 a 10 juntas
       </h1>
       <p className="mt-3 max-w-3xl text-neutral-400">
-        Os 228 logos das sete levas numa página só, cada um no preto e no branco. Nas levas 8 a 10 eles são PNGs com
+        Os 318 logos das dez levas numa página só, cada um no preto e no branco (nas levas 1 a 3, também como
+        ícone). Nas levas 8 a 10 eles são PNGs com
         acabamento e aparecem também como ícone de guia do navegador. Clique em qualquer um para abrir a home com ele.
       </p>
       <nav className="mt-5 flex flex-wrap gap-2 text-sm">
