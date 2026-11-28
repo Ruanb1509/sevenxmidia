@@ -4,7 +4,8 @@ import { KitLogo, KIT_VERSION, KIT_VERSIONS } from "../components/landing/Logo";
 import { V5 } from "../components/landing/LogoV5";
 import { V6, V6_CONFIGS } from "../components/landing/LogoV6";
 import { V7, V7_CONFIGS } from "../components/landing/LogoV7";
-import { Finished, PngLogo, BrowserTab, tabSrc } from "../components/landing/LogoV8";
+import { PngLogo, BrowserTab, tabSrc } from "../components/landing/LogoV8";
+import { V9, V9_CONFIGS } from "../components/landing/LogoV9";
 
 /**
  * Catálogo interno dos 30 logos (rota /kits): símbolo + letra S.
@@ -17,9 +18,9 @@ const FULL = KIT_VERSION >= 4;
 // nas levas 5 e 6 cada logo é uma construção nova, com nome e ideia próprios
 const BUILT = KIT_VERSION >= 5;
 // levas 6 e 7: cada logo tem nome, ideia e grupo próprios
-const SPECS = KIT_VERSION >= 7 ? V7 : KIT_VERSION === 6 ? V6 : null;
-// leva 8: os logos da leva 7 com acabamento só no logo, em PNG, vistos em preto e branco puros
-const FIN = KIT_VERSION === 8;
+const SPECS = KIT_VERSION === 9 ? V9 : KIT_VERSION >= 7 ? V7 : KIT_VERSION === 6 ? V6 : null;
+// levas 8 e 9: logos com acabamento só no logo, em PNG, vistos em preto e branco puros
+const FIN = KIT_VERSION >= 8;
 const PURE = { dark: "#000000", light: "#ffffff" };
 const MIXED = !!SPECS;
 const label = (kit) => (MIXED ? SPECS[kit.id - 1] : BUILT ? V5[kit.id - 1] : kit);
@@ -93,7 +94,7 @@ const Sheet8 = () => (
             <span style={{ position: "absolute", left: 8, top: 6, font: "11px Geist Mono, monospace", color: "#888" }}>
               {String(kit.id).padStart(2, "0")}
             </span>
-            <Finished kit={kit} size={176} />
+            <KitLogo kit={kit} variant="bare" size={176} fg={on === "dark" ? "#fff" : "#000"} />
           </div>
         ))}
       </div>
@@ -109,7 +110,7 @@ const Sprite = () => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 512px)", color: SPRITE === "light" ? "#000" : "#fff" }}>
       {KITS.map((kit) => (
         <div key={kit.id} style={{ width: 512, height: 512 }}>
-          <Finished kit={kit} size={512} />
+          <KitLogo kit={kit} variant="bare" size={512} fg={SPRITE === "light" ? "#000" : "#fff"} />
         </div>
       ))}
     </div>
@@ -140,16 +141,16 @@ const KitCard = ({ kit }) => {
       {FIN && (
         <div className="flex flex-wrap items-start gap-x-6 gap-y-5 px-6 py-6">
           <Swatch bg={PURE.dark} label="PNG no preto">
-            <PngLogo kit={kit} on="dark" size={100} />
+            <PngLogo kit={kit} on="dark" size={100} v={KIT_VERSION} />
           </Swatch>
           <Swatch bg={PURE.light} label="PNG no branco">
-            <PngLogo kit={kit} on="light" size={100} />
+            <PngLogo kit={kit} on="light" size={100} v={KIT_VERSION} />
           </Swatch>
           {["dark", "light"].map((on) => (
             <div key={on} className="flex flex-col gap-2">
               <div className="flex flex-col items-start gap-3 rounded-2xl px-4 pb-0 pt-4" style={{ background: PURE[on], border: "1px solid rgba(128,128,128,0.25)", height: 128 }}>
-                <BrowserTab kit={kit} dark={on === "dark"} />
-                <BrowserTab kit={kit} dark={on === "dark"} zoom={1.5} />
+                <BrowserTab kit={kit} dark={on === "dark"} v={KIT_VERSION} />
+                <BrowserTab kit={kit} dark={on === "dark"} zoom={1.5} v={KIT_VERSION} />
               </div>
               <span className="text-center font-mono text-[10px] uppercase tracking-widest text-neutral-500">
                 Guia {on === "dark" ? "preta" : "branca"} · real e 1,5×
@@ -160,7 +161,7 @@ const KitCard = ({ kit }) => {
             <div key={on} className="flex flex-col gap-2">
               <div className="flex items-end gap-4 rounded-2xl px-5" style={{ background: PURE[on], border: "1px solid rgba(128,128,128,0.25)", height: 128, paddingBottom: 30 }}>
                 {[16, 24, 32, 48, 64].map((sz) => (
-                  <img key={sz} src={tabSrc(kit, on)} width={sz} height={sz} alt="" />
+                  <img key={sz} src={tabSrc(kit, on, KIT_VERSION)} width={sz} height={sz} alt="" />
                 ))}
               </div>
               <span className="text-center font-mono text-[10px] uppercase tracking-widest text-neutral-500">16 · 24 · 32 · 48 · 64 px</span>
@@ -220,7 +221,9 @@ const KitCard = ({ kit }) => {
 // as levas 6 e 7 são agrupadas por configuração (como as peças foram combinadas)
 const groupOf = (kit) => (MIXED ? SPECS[kit.id - 1].cfg : kit.group);
 const GROUPS = MIXED
-  ? KIT_VERSION >= 7
+  ? KIT_VERSION === 9
+    ? V9_CONFIGS
+    : KIT_VERSION >= 7
     ? V7_CONFIGS
     : V6_CONFIGS
   : FULL

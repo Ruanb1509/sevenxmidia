@@ -1008,4 +1008,7 @@ export const Remix = ({ kit, size, mono = false }) => {
   return <Paint id={id} {...d} g={KITS[spec.src - 1].v4.g} size={size} mono={mono} />;
 };
 
+// peças reaproveitadas pela leva 9
+export { heavy, sil5, X_UNION, within, solid, rowsOf, dot, diamond, hexDots };
+
 export default Remix;

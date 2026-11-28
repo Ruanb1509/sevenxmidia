@@ -5,9 +5,10 @@ import { Built, V5 } from "../components/landing/LogoV5";
 import { Mixed, V6, V6_CONFIGS } from "../components/landing/LogoV6";
 import { Remix, V7, V7_CONFIGS } from "../components/landing/LogoV7";
 import { PngLogo, BrowserTab } from "../components/landing/LogoV8";
+import { V9, V9_CONFIGS } from "../components/landing/LogoV9";
 
 /**
- * Rota /levas: as levas 4 a 8 do catálogo de logos numa página só,
+ * Rota /levas: as levas 4 a 9 do catálogo de logos numa página só,
  * sem trocar de versão. Página de trabalho, fora do site público.
  */
 const BLACK = "#050505";
@@ -56,6 +57,16 @@ const LEVAS = [
     png: true,
     min: 470,
   },
+  {
+    v: 9,
+    title: "Leva 9",
+    sub: "Os 20 kits da leva 4 que ficaram de fora dos favoritos, cada um redesenhado, e mais dez ideias livres. Já no formato final da leva 8: acabamento só no logo, PNG transparente, preto e branco puros e ícone de guia.",
+    name: (kit) => V9[kit.id - 1].name,
+    groups: V9_CONFIGS,
+    groupOf: (kit) => V9[kit.id - 1].cfg,
+    png: true,
+    min: 470,
+  },
 ];
 
 const Tile = ({ bg, fg, children }) => (
@@ -94,7 +105,7 @@ const Card = ({ kit, leva }) => {
               className="flex items-center justify-center rounded-xl"
               style={{ width: 112, height: 112, flexShrink: 0, background: on === "dark" ? "#000" : "#fff", border: "1px solid rgba(128,128,128,0.25)" }}
             >
-              <PngLogo kit={kit} on={on} size={92} />
+              <PngLogo kit={kit} on={on} size={92} v={leva.v} />
             </div>
           ))}
           <div className="flex min-w-0 flex-1 flex-col justify-between">
@@ -104,7 +115,7 @@ const Card = ({ kit, leva }) => {
                 className="flex items-end rounded-xl px-2 pt-3"
                 style={{ height: 52, background: on === "dark" ? "#000" : "#fff", border: "1px solid rgba(128,128,128,0.25)" }}
               >
-                <BrowserTab kit={kit} dark={on === "dark"} />
+                <BrowserTab kit={kit} dark={on === "dark"} v={leva.v} />
               </div>
             ))}
           </div>
@@ -127,10 +138,10 @@ const LevasPage = () => (
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1560px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-        SevenX — levas 4 a 8 juntas
+        SevenX — levas 4 a 9 juntas
       </h1>
       <p className="mt-3 max-w-3xl text-neutral-400">
-        Os 150 logos das cinco levas numa página só, cada um no preto e no branco. Na leva 8 eles são PNGs com
+        Os 180 logos das seis levas numa página só, cada um no preto e no branco. Nas levas 8 e 9 eles são PNGs com
         acabamento e aparecem também como ícone de guia do navegador. Clique em qualquer um para abrir a home com ele.
       </p>
       <nav className="mt-5 flex flex-wrap gap-2 text-sm">

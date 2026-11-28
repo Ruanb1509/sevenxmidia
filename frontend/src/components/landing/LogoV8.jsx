@@ -15,7 +15,8 @@ import { V7 } from "./LogoV7";
  *   - grão fino, como papel ou filme
  *
  * Nada sai da forma do logo: sem brilho em volta, sem sombra projetada.
- * Os PNGs ficam em public/kits/v8/png (gerados a partir de /kits?v=8&sprite=…).
+ * Os PNGs ficam em public/kits/vN/png (gerados a partir de /kits?v=N&sprite=…).
+ * A leva 9 usa o mesmo acabamento sobre os desenhos dela (ver LogoV9).
  */
 const SAFE = 41;
 
@@ -46,15 +47,19 @@ const deep = (c1, c2) => {
   if (dh < -180) dh += 360;
   const turn = Math.max(-22, Math.min(22, dh * 0.6 || 0));
   let hue = (h2 + turn + 360) % 360;
-  // nunca entra na faixa do amarelo-esverdeado ao verde: nesse caso fica no âmbar
-  if (hue > 46 && hue < 175) hue = Math.min(h2, 42);
+  // nunca entra na faixa do amarelo-esverdeado ao verde-água: nesse caso não gira (só escurece)
+  const banned = (x) => x > 46 && x < 186;
+  if (banned(hue)) hue = banned(h2) ? (h2 < 116 ? 42 : 190) : h2;
   return `hsl(${Math.round(hue)} ${Math.round(Math.min(1, s2 * 1.05) * 100)}% ${Math.round(l2 * 0.8 * 100)}%)`;
 };
 
-/** O logo da leva 7 com acabamento (as partes "na cor do texto" usam currentColor). */
-export const Finished = ({ kit, size }) => {
+/**
+ * Acabamento sobre um desenho qualquer (specs = lista de 30 desenhos com draw e src).
+ * As partes "na cor do texto" usam currentColor.
+ */
+export const Finish = ({ specs, kit, size }) => {
   const id = React.useId().replace(/:/g, "");
-  const spec = V7[kit.id - 1];
+  const spec = specs[kit.id - 1];
   const d = React.useMemo(() => spec.draw({ id }), [spec, id]);
   const { w, h, el, el2, pad = 0, gbox } = d;
   const [c1, c2] = KITS[spec.src - 1].v4.g;
@@ -147,25 +152,28 @@ export const Finished = ({ kit, size }) => {
   );
 };
 
+/** O logo da leva 7 com acabamento (leva 8). */
+export const Finished = ({ kit, size }) => <Finish specs={V7} kit={kit} size={size} />;
+
 // ── PNGs (fundo transparente) ──
 // on: "dark" = versão para fundo escuro (partes na cor do texto em branco)
 //     "light" = versão para fundo claro (essas partes em preto)
 const num = (kit) => String(kit.id).padStart(2, "0");
 /** PNG de 512 px do logo. */
-export const pngSrc = (kit, on = "dark") => `${process.env.PUBLIC_URL}/kits/v8/png/logo-${num(kit)}-${on}.png`;
+export const pngSrc = (kit, on = "dark", v = 8) => `${process.env.PUBLIC_URL}/kits/v${v}/png/logo-${num(kit)}-${on}.png`;
 /** PNG de 64 px, recortado rente, para ícone de guia. */
-export const tabSrc = (kit, on = "dark") => `${process.env.PUBLIC_URL}/kits/v8/png/tab-${num(kit)}-${on}.png`;
+export const tabSrc = (kit, on = "dark", v = 8) => `${process.env.PUBLIC_URL}/kits/v${v}/png/tab-${num(kit)}-${on}.png`;
 
 /** O logo como imagem PNG. */
-export const PngLogo = ({ kit, on = "dark", size }) => (
-  <img src={pngSrc(kit, on)} width={size} height={size} alt="" style={{ display: "block", width: size, height: size, flexShrink: 0 }} />
+export const PngLogo = ({ kit, on = "dark", size, v = 8 }) => (
+  <img src={pngSrc(kit, on, v)} width={size} height={size} alt="" style={{ display: "block", width: size, height: size, flexShrink: 0 }} />
 );
 
 /**
  * Guia de navegador com o logo como ícone. dark = guia preta, senão branca.
  * zoom 1 = tamanho real (ícone de 16 px); zoom 2 = ampliado.
  */
-export const BrowserTab = ({ kit, dark = true, zoom = 1 }) => {
+export const BrowserTab = ({ kit, dark = true, zoom = 1, v = 8 }) => {
   const line = dark ? "#333" : "#cfcfcf";
   const z = (v) => v * zoom;
   return (
@@ -184,7 +192,7 @@ export const BrowserTab = ({ kit, dark = true, zoom = 1 }) => {
         boxSizing: "border-box",
       }}
     >
-      <img src={tabSrc(kit, dark ? "dark" : "light")} width={z(16)} height={z(16)} alt="" style={{ display: "block", flexShrink: 0 }} />
+      <img src={tabSrc(kit, dark ? "dark" : "light", v)} width={z(16)} height={z(16)} alt="" style={{ display: "block", flexShrink: 0 }} />
       <span
         style={{
           flex: 1,
