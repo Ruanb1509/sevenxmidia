@@ -156,6 +156,7 @@ export const V5 = [
     idea: "S pesado e X trançado: uma barra passa por cima da outra, e o S repete o corte no meio.",
     draw: () => ({
       w: TW,
+      sw: SW, xo: XO,
       h: H,
       el: (
         <>
@@ -184,6 +185,7 @@ export const V5 = [
       const all = [...S, ...X.map(([c, rw]) => [c + 4, rw])];
       return {
         w: 6 * p + 2 * r,
+        sw: 2 * p + 2 * r, xo: 4 * p,
         h: 4 * p + 2 * r,
         el: all.map(([c, rw]) => <circle key={`${c}-${rw}`} cx={n(r + c * p)} cy={n(r + rw * p)} r={r} fill={W} />),
       };
@@ -257,6 +259,7 @@ export const V5 = [
       const c2 = 3 * R + 1.6;
       return {
         w: c2 + R,
+        sw: 2 * R, xo: c2 - R,
         h: 2 * R,
         el: (
           <>
@@ -334,6 +337,7 @@ export const V5 = [
       const inn = [(e[0] / len) * 4.5, (e[1] / len) * 4.5];
       return {
         w: xo + xw,
+        sw: s.w, xo,
         h: H,
         el: (
           <g fill="none" stroke={W} strokeWidth="4.8" strokeLinecap="round">
@@ -357,6 +361,7 @@ export const V5 = [
       const x2 = a + 2.2;
       return {
         w: x2 + a,
+        sw: a, xo: x2,
         h: a,
         el: (
           <>
@@ -389,6 +394,7 @@ export const V5 = [
       const gap = (H - 8 * band) / 7;
       return {
         w: xo + XW + SKEW,
+        sw: s.w, xo, ital: true,
         h: H,
         el: italic(
           <>
@@ -420,14 +426,15 @@ export const V5 = [
       const y = (i) => i * (band + gap);
       return {
         w: xo + XW,
+        sw, xo,
         h: H,
         el: (
           <>
             <path d={`M8 0H${sw - 1.2}A1.2 1.2 0 0 1 ${sw} 1.2V20A8 8 0 0 1 ${sw - 8} 28H1.2A1.2 1.2 0 0 1 0 26.8V8A8 8 0 0 1 8 0Z`} fill={W} />
             <rect x={tv} y={band} width={sw} height={band + 2 * gap} fill={K} />
             <rect x={-tv} y={y(3) - gap} width={sw} height={band + 2 * gap} fill={K} />
-            <path d={`M${sw + 1} ${y(2)}H${sw - band}a${band} ${band} 0 0 1 ${band} ${band}h1z`} fill={K} />
-            <path d={`M-1 ${y(2) + band}H${band}a${band} ${band} 0 0 1 -${band} -${band}h-1z`} fill={K} />
+            <path d={`M${sw + 1} ${y(2) - 0.4}H${sw - band}V${y(2)}a${band} ${band} 0 0 1 ${band} ${band}h1z`} fill={K} />
+            <path d={`M-1 ${y(2) + band + 0.4}H${band}V${y(2) + band}a${band} ${band} 0 0 1 -${band} -${band}h-1z`} fill={K} />
             {heavyX(xo)}
             {[0, 1, 2, 3].map((i) => (
               <rect key={i} x="-1" y={n(y(i) + band)} width={xo + XW + 2} height={gap} fill={K} />
@@ -467,6 +474,7 @@ export const V5 = [
     idea: "Só retas e chanfros: um S de cantos cortados ao lado de um X de mesma espessura.",
     draw: () => ({
       w: TW,
+      sw: SW, xo: XO,
       h: H,
       el: (
         <>
@@ -533,6 +541,7 @@ export const V5 = [
       const f = [xo + d / 2 + dxx, d / 2, xo + d / 2, H - d / 2];
       return {
         w: xo + dxx + d,
+        sw, xo,
         h: H,
         el: (
           <g fill="none" stroke={W} strokeWidth={d} strokeLinecap="round">
@@ -564,6 +573,7 @@ export const V5 = [
       const oh = o * Math.sqrt(1 + dg.k * dg.k);
       return {
         w: xo + xw,
+        sw, xo,
         h: H,
         el: (
           <g fill="none" stroke={W} strokeWidth={lw}>
@@ -603,6 +613,7 @@ export const V5 = [
       const ey = RX * Math.sin(th);
       return {
         w: cxx + half,
+        sw, xo: cxx - half,
         h: H,
         el: (
           <g fill="none" stroke={W} strokeWidth={t}>
@@ -648,6 +659,7 @@ export const V5 = [
       const oh = o * Math.sqrt(1 + dg.k * dg.k);
       return {
         w: TW + SKEW,
+        sw: SW, xo: XO, ital: true,
         h: H,
         el: italic(
           <g fill="none" stroke={W} strokeWidth={lw}>
@@ -676,6 +688,7 @@ export const V5 = [
       const pl = pill(xo, xw, t);
       return {
         w: xo + xw,
+        sw: s.w, xo,
         h: H,
         el: (
           <g fill="none" strokeLinecap="round">
@@ -721,6 +734,7 @@ export const V5 = [
         });
       return {
         w: xo + xw,
+        sw, xo,
         h: H,
         el: (
           <g fill="none" stroke={W} strokeWidth={base} strokeLinecap="round" strokeLinejoin="round">
@@ -752,6 +766,7 @@ export const V5 = [
       const pl = pill(xo, xw, t);
       return {
         w: xo + xw,
+        sw: s.w, xo,
         h: H,
         el: (
           <g fill="none" stroke={W} strokeWidth={t} strokeLinecap="round" opacity="1">
@@ -776,6 +791,7 @@ export const V5 = [
       const pl = pill(xo, xw, t);
       return {
         w: xo + xw,
+        sw: s.w, xo,
         h: H,
         el: (
           <g fill="none" stroke={W} strokeWidth={t} strokeLinecap="round">
@@ -968,6 +984,7 @@ export const V5 = [
       );
       return {
         w: xo + xw,
+        sw: s.w, xo,
         h: H,
         el: (
           <g fill="none" strokeLinecap="round">
@@ -981,17 +998,20 @@ export const V5 = [
   },
 ];
 
-export const Built = ({ kit, size, mono = false }) => {
-  const id = React.useId().replace(/:/g, "");
-  const spec = V5[kit.id - 1];
-  const { w, h, el, el2 } = React.useMemo(() => spec.draw(id), [spec, id]);
+/**
+ * Pinta um desenho: encaixa a caixa w×h no quadrado 48×48, aplica o degradê
+ * na máscara `el` e a cor do texto na máscara `el2`.
+ * pad: folga da máscara além da caixa · gbox: trecho que o degradê percorre
+ */
+export const Paint = ({ id, w, h, el, el2, pad = 0, gbox, g, size, mono = false }) => {
   const k = SAFE / Math.max(w, h);
   const fit = `translate(${n(24 - (k * w) / 2)} ${n(24 - (k * h) / 2)}) scale(${n(k)})`;
-  const g = kit.v4.g;
+  const box = { x: -pad, y: -pad, width: n(w + 2 * pad), height: n(h + 2 * pad) };
+  const [gx1, gy1, gx2, gy2] = gbox || [0, 0, w, h];
   return (
     <svg viewBox="0 0 48 48" style={{ display: "block", width: size, height: size, flexShrink: 0 }} aria-hidden="true">
       <defs>
-        <linearGradient id={`g${id}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={n(w)} y2={n(h)}>
+        <linearGradient id={`g${id}`} gradientUnits="userSpaceOnUse" x1={n(gx1)} y1={n(gy1)} x2={n(gx2)} y2={n(gy2)}>
           {mono ? (
             <>
               <stop offset="0" stopColor="currentColor" />
@@ -1004,21 +1024,31 @@ export const Built = ({ kit, size, mono = false }) => {
             </>
           )}
         </linearGradient>
-        <mask id={`m${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width={n(w)} height={n(h)}>
+        <mask id={`m${id}`} maskUnits="userSpaceOnUse" {...box}>
           {el}
         </mask>
         {el2 && (
-          <mask id={`n${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width={n(w)} height={n(h)}>
+          <mask id={`n${id}`} maskUnits="userSpaceOnUse" {...box}>
             {el2}
           </mask>
         )}
       </defs>
       <g transform={fit}>
-        <rect width={n(w)} height={n(h)} fill={`url(#g${id})`} mask={`url(#m${id})`} />
-        {el2 && <rect width={n(w)} height={n(h)} fill="currentColor" mask={`url(#n${id})`} />}
+        <rect {...box} fill={`url(#g${id})`} mask={`url(#m${id})`} />
+        {el2 && <rect {...box} fill="currentColor" mask={`url(#n${id})`} />}
       </g>
     </svg>
   );
 };
+
+export const Built = ({ kit, size, mono = false }) => {
+  const id = React.useId().replace(/:/g, "");
+  const spec = V5[kit.id - 1];
+  const d = React.useMemo(() => spec.draw(id), [spec, id]);
+  return <Paint id={id} {...d} g={kit.v4.g} size={size} mono={mono} />;
+};
+
+// peças reaproveitadas pela leva 6
+export { H, W, K, rad, n, pts, ln, sD, sFor, pill, T, HV, SW, CX, XO, XW, BW, TW, SL, xBack, xFwd, sCuts, heavyS, heavyX, SKEW };
 
 export default Built;

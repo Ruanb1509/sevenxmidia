@@ -19,7 +19,7 @@ const FALLBACK = {
   S: { l: -0.04, r: 0.62, a: 0.73, d: 0.01 },
   X: { l: -0.01, r: 0.67, a: 0.72, d: 0 },
 };
-const useCaps = (spec) => {
+export const useCaps = (spec) => {
   const [caps, setCaps] = React.useState(FALLBACK);
   React.useEffect(() => {
     let live = true;
@@ -49,7 +49,7 @@ const useCaps = (spec) => {
 };
 
 // O símbolo vira uma máscara (branco = aparece); os tons secundários viram transparência
-const TONES = { a: "#fff", b: "#fff", c: "#fff", ob: 0.78, oc: 0.55, bg: "#000" };
+export const TONES = { a: "#fff", b: "#fff", c: "#fff", ob: 0.78, oc: 0.55, bg: "#000" };
 
 const C = 16; // altura das letras, na unidade de construção
 const SAFE = 41; // lado útil dentro do quadrado 48×48

@@ -2,9 +2,10 @@ import React from "react";
 import { KITS } from "../components/landing/kits";
 import { Layered } from "../components/landing/LogoV4";
 import { Built, V5 } from "../components/landing/LogoV5";
+import { Mixed, V6, V6_CONFIGS } from "../components/landing/LogoV6";
 
 /**
- * Rota /levas: as levas 4 e 5 do catálogo de logos numa página só,
+ * Rota /levas: as levas 4, 5 e 6 do catálogo de logos numa página só,
  * sem trocar de versão. Página de trabalho, fora do site público.
  */
 const BLACK = "#050505";
@@ -24,6 +25,15 @@ const LEVAS = [
     sub: "SX construído: elementos que já são o S e o X, no lugar das letras.",
     Logo: Built,
     name: (kit) => V5[kit.id - 1].name,
+  },
+  {
+    v: 6,
+    title: "Leva 6",
+    sub: "A leva 4 combinada com a leva 5, em cinco configurações (seis logos em cada).",
+    Logo: Mixed,
+    name: (kit) => V6[kit.id - 1].name,
+    groups: V6_CONFIGS,
+    groupOf: (kit) => V6[kit.id - 1].cfg,
   },
 ];
 
@@ -71,11 +81,11 @@ const LevasPage = () => (
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1560px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-        SevenX — levas 4 e 5 juntas
+        SevenX — levas 4, 5 e 6 juntas
       </h1>
       <p className="mt-3 max-w-3xl text-neutral-400">
-        Os 60 logos desta rodada numa página só, cada um no preto e no branco. Clique em qualquer um para abrir a
-        home com ele aplicado.
+        Os 90 logos das três levas numa página só, cada um no preto e no branco. Clique em qualquer um para
+        abrir a home com ele aplicado.
       </p>
       <nav className="mt-5 flex flex-wrap gap-2 text-sm">
         {LEVAS.map((l) => (
@@ -94,11 +104,18 @@ const LevasPage = () => (
             {leva.title}
           </h2>
           <p className="mb-5 mt-1 max-w-3xl text-sm text-neutral-400">{leva.sub}</p>
-          <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(232px, 1fr))" }}>
-            {KITS.map((kit) => (
-              <Card key={kit.id} kit={kit} leva={leva} />
-            ))}
-          </div>
+          {(leva.groups || [[null, null]]).map(([key, title]) => (
+            <React.Fragment key={key || "all"}>
+              {title && (
+                <h3 className="mb-3 mt-7 font-mono text-xs uppercase tracking-[0.18em] text-neutral-500">{title}</h3>
+              )}
+              <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(232px, 1fr))" }}>
+                {KITS.filter((kit) => !key || leva.groupOf(kit) === key).map((kit) => (
+                  <Card key={kit.id} kit={kit} leva={leva} />
+                ))}
+              </div>
+            </React.Fragment>
+          ))}
         </section>
       ))}
     </div>

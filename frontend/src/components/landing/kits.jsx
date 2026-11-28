@@ -357,7 +357,7 @@ const M = {
 //   carve     S vazado (cor do fundo) dentro do símbolo
 //   inside    S pequeno dentro do símbolo
 // k: ajuste de tamanho do S para fontes mais largas ou estreitas
-const SF = {
+export const SF = {
   instrument: "'Instrument Serif', serif",
   fraunces: "'Fraunces', serif",
   bodoni: "'Bodoni Moda', serif",
@@ -375,8 +375,8 @@ const SF = {
   doto: "'Doto', monospace",
   geistMono: "'Geist Mono', monospace",
 };
-const WONK = { fontVariationSettings: "'opsz' 144, 'SOFT' 100, 'WONK' 1" };
-const WIDE = { fontStretch: "125%" };
+export const WONK = { fontVariationSettings: "'opsz' 144, 'SOFT' 100, 'WONK' 1" };
+export const WIDE = { fontStretch: "125%" };
 
 const S_SPEC = [
   /* 01 Fork          */ { f: SF.space, w: 700, layout: "tail" },

@@ -1,6 +1,7 @@
 import React from "react";
 import { Layered } from "./LogoV4";
 import { Built } from "./LogoV5";
+import { Mixed } from "./LogoV6";
 
 /**
  * Marca PROVISÓRIA — o logo definitivo ainda vai ser decidido.
@@ -58,6 +59,7 @@ export const LogoTile = ({ size = 58 }) => (
  *   3 = bloco quadrado em grade: S à esquerda, símbolo sobre o x à direita
  *   4 = SX + símbolo em degradê por baixo ou ao lado; símbolo-X entra no lugar do X
  *   5 = SX construído: elementos que já são o S e o X, no lugar das letras
+ *   6 = leva 4 combinada com a leva 5 (letras de fonte, símbolos e construções misturados)
  */
 export const KIT_VERSIONS = [
   [1, "Símbolo compondo o S"],
@@ -65,10 +67,11 @@ export const KIT_VERSIONS = [
   [3, "Bloco em grade: S + símbolo sobre o x"],
   [4, "SX + símbolo em degradê (por baixo ou ao lado)"],
   [5, "SX construído: elementos no lugar das letras"],
+  [6, "Leva 4 + leva 5 combinadas, em cinco configurações"],
 ];
 export const KIT_VERSION = (() => {
   const v = Number(new URLSearchParams(window.location.search).get("v"));
-  return KIT_VERSIONS.some(([n]) => n === v) ? v : 5;
+  return KIT_VERSIONS.some(([n]) => n === v) ? v : 6;
 })();
 
 const MONO = { a: "currentColor", b: "currentColor", c: "currentColor", ob: 0.5, oc: 0.28 };
@@ -378,12 +381,12 @@ const Block = ({ kit, size, mono, colors, markBg }) => {
  *  - mono: ignora as cores do kit e usa só fg/bg (versões preto e branco)
  */
 export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg, under }) => {
-  // Levas 4 e 5: o logo já é colorido por dentro, sempre sobre fundo neutro
-  const Full = KIT_VERSION === 5 ? Built : Layered;
-  if (KIT_VERSION === 5 && variant === "symbol") {
+  // Levas 4, 5 e 6: o logo já é colorido por dentro, sempre sobre fundo neutro
+  const Full = KIT_VERSION === 6 ? Mixed : KIT_VERSION === 5 ? Built : Layered;
+  if (KIT_VERSION >= 5 && variant === "symbol") {
     return (
       <span role="img" aria-label="SevenX" style={{ display: "inline-flex", flexShrink: 0, color: fg || "hsl(var(--foreground))" }}>
-        <Built kit={kit} size={size} mono />
+        <Full kit={kit} size={size} mono />
       </span>
     );
   }

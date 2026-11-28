@@ -2,6 +2,7 @@ import React from "react";
 import { KITS } from "../components/landing/kits";
 import { KitLogo, KIT_VERSION, KIT_VERSIONS } from "../components/landing/Logo";
 import { V5 } from "../components/landing/LogoV5";
+import { V6, V6_CONFIGS } from "../components/landing/LogoV6";
 
 /**
  * Catálogo interno dos 30 logos (rota /kits): símbolo + letra S.
@@ -11,9 +12,10 @@ const BLACK = "#050505";
 const WHITE = "#fafafa";
 // a partir da leva 4 o logo já é colorido por dentro: o ícone usa fundo neutro
 const FULL = KIT_VERSION >= 4;
-// na leva 5 cada logo é uma construção nova, com nome e ideia próprios
-const BUILT = KIT_VERSION === 5;
-const label = (kit) => (BUILT ? V5[kit.id - 1] : kit);
+// nas levas 5 e 6 cada logo é uma construção nova, com nome e ideia próprios
+const BUILT = KIT_VERSION >= 5;
+const MIXED = KIT_VERSION === 6;
+const label = (kit) => (MIXED ? V6[kit.id - 1] : BUILT ? V5[kit.id - 1] : kit);
 
 const Swatch = ({ bg, children, label }) => (
   <div className="flex flex-col items-center gap-2">
@@ -129,7 +131,11 @@ const KitCard = ({ kit }) => {
   );
 };
 
-const GROUPS = FULL
+// a leva 6 é agrupada por configuração (como as duas levas foram combinadas)
+const groupOf = (kit) => (MIXED ? V6[kit.id - 1].cfg : kit.group);
+const GROUPS = MIXED
+  ? V6_CONFIGS
+  : FULL
   ? [
       ["mono", "01–10 · Site preto e branco"],
       ["color", "11–20 · Site preto e branco"],
@@ -175,7 +181,7 @@ const KitsPage = () =>
         <section key={group}>
           <h3 className="mb-5 mt-12 font-mono text-xs uppercase tracking-[0.2em] text-neutral-500">{title}</h3>
           <div className="grid gap-6 xl:grid-cols-2">
-            {KITS.filter((k) => k.group === group).map((kit) => (
+            {KITS.filter((k) => groupOf(k) === group).map((kit) => (
               <KitCard key={kit.id} kit={kit} />
             ))}
           </div>
