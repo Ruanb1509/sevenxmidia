@@ -1,4 +1,6 @@
 import React from "react";
+import { Layered } from "./LogoV4";
+import { Built } from "./LogoV5";
 
 /**
  * Marca PROVISÓRIA — o logo definitivo ainda vai ser decidido.
@@ -54,15 +56,19 @@ export const LogoTile = ({ size = 58 }) => (
  *   1 = o símbolo compõe o S (expoente, canto, vazado...)
  *   2 = S à esquerda e símbolo fundidos numa peça só (sobrepostos, três tons)
  *   3 = bloco quadrado em grade: S à esquerda, símbolo sobre o x à direita
+ *   4 = SX + símbolo em degradê por baixo ou ao lado; símbolo-X entra no lugar do X
+ *   5 = SX construído: elementos que já são o S e o X, no lugar das letras
  */
 export const KIT_VERSIONS = [
   [1, "Símbolo compondo o S"],
   [2, "S e símbolo fundidos numa peça só"],
   [3, "Bloco em grade: S + símbolo sobre o x"],
+  [4, "SX + símbolo em degradê (por baixo ou ao lado)"],
+  [5, "SX construído: elementos no lugar das letras"],
 ];
 export const KIT_VERSION = (() => {
   const v = Number(new URLSearchParams(window.location.search).get("v"));
-  return KIT_VERSIONS.some(([n]) => n === v) ? v : 3;
+  return KIT_VERSIONS.some(([n]) => n === v) ? v : 5;
 })();
 
 const MONO = { a: "currentColor", b: "currentColor", c: "currentColor", ob: 0.5, oc: 0.28 };
@@ -372,6 +378,46 @@ const Block = ({ kit, size, mono, colors, markBg }) => {
  *  - mono: ignora as cores do kit e usa só fg/bg (versões preto e branco)
  */
 export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg, under }) => {
+  // Levas 4 e 5: o logo já é colorido por dentro, sempre sobre fundo neutro
+  const Full = KIT_VERSION === 5 ? Built : Layered;
+  if (KIT_VERSION === 5 && variant === "symbol") {
+    return (
+      <span role="img" aria-label="SevenX" style={{ display: "inline-flex", flexShrink: 0, color: fg || "hsl(var(--foreground))" }}>
+        <Built kit={kit} size={size} mono />
+      </span>
+    );
+  }
+  if (KIT_VERSION >= 4 && variant !== "symbol") {
+    if (variant === "bare") {
+      return (
+        <span role="img" aria-label="SevenX" style={{ display: "inline-flex", flexShrink: 0, color: fg || "hsl(var(--foreground))" }}>
+          <Full kit={kit} size={size} mono={mono} />
+        </span>
+      );
+    }
+    return (
+      <span
+        role="img"
+        aria-label="SevenX"
+        style={{
+          width: size,
+          height: size,
+          flexShrink: 0,
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          overflow: "hidden",
+          borderRadius: size * 0.24,
+          // fundo neutro (cor do texto do site): o degradê do logo sempre contrasta
+          background: bg || (mono ? "#111" : "hsl(var(--foreground))"),
+          color: fg || (mono ? "#fff" : "hsl(var(--background))"),
+        }}
+      >
+        <Full kit={kit} size={size * 0.9} mono={mono} />
+      </span>
+    );
+  }
+
   if (variant === "bare" || variant === "symbol") {
     const markBg = under || "hsl(var(--background))";
     return (

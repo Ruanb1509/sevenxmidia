@@ -446,6 +446,48 @@ const S2_SPEC = [
   /* 30 Amber Petals  */ { f: SF.bagel, w: 400 },
 ];
 
+// ── Leva 4: "SX" + símbolo em degradê ──────────────────────────────
+// g: as duas cores do degradê
+// m: "x" o símbolo já é um X e entra no lugar dele (S + símbolo)
+//    "u" símbolo por baixo das letras SX, centrado
+//    "r"/"l" símbolo ao lado (direita/esquerda)
+// U: lado do símbolo (as letras têm altura 16) · dx/dy: deslocamento
+// ov: quanto o símbolo entra por baixo das letras · va "b": pé alinhado
+// box: limites reais do desenho do símbolo, quando fogem do padrão [6,42]
+// s: fonte própria das letras nesta leva (senão usa a de S2_SPEC)
+const V4 = [
+  /* 01 Fork          */ { g: ["#FF5A36", "#FFB02E"], m: "r", U: 30, ov: 6 },
+  /* 02 Weave         */ { g: ["#6D5BFF", "#C36DFF"], m: "x" },
+  /* 03 Seven Dots    */ { g: ["#00C2FF", "#5B7CFF"], m: "r", U: 20, ov: -1.5 },
+  /* 04 Meet          */ { g: ["#FF3D77", "#FF8A3D"], m: "x", box: [5, 43] },
+  /* 05 Seven Rays    */ { g: ["#FFB800", "#FF5E3A"], m: "u", U: 46, box: [3, 45] },
+  /* 06 Wedges        */ { g: ["#2F6BFF", "#7FB2FF"], m: "x", box: [4, 44] },
+  /* 07 Quincunx      */ { g: ["#FF2B2B", "#FF7A59"], m: "x", box: [7, 41] },
+  /* 08 Blades        */ { g: ["#8B4DFF", "#FF4DB8"], m: "r", U: 26, ov: 2, va: "b" },
+  /* 09 Open Asterisk */ { g: ["#FF4D4D", "#FF9A3D"], m: "x", box: [3.5, 44.5] },
+  /* 10 Cut Square    */ { g: ["#00B4D8", "#2F6BFF"], m: "x" },
+  /* 11 Streaks       */ { g: ["#FF6A00", "#FFC14D"], m: "l", U: 18, ov: 4 },
+  /* 12 Striped X     */ { g: ["#2F6BFF", "#6FE0FF"], m: "x" },
+  /* 13 Quadrants     */ { g: ["#FF4D6D", "#FFB36B"], m: "u", U: 40 },
+  /* 14 Heptagon      */ { g: ["#8B4DFF", "#5B7CFF"], m: "x", box: [3, 46] },
+  /* 15 Rise          */ { g: ["#00B4D8", "#6D5BFF"], m: "r", U: 27, ov: 7, va: "b" },
+  /* 16 Route         */ { g: ["#FF3D57", "#FF8FA3"], m: "r", U: 25, ov: 3 },
+  /* 17 Converge      */ { g: ["#2F7BFF", "#9B5CFF"], m: "l", U: 22, ov: 1.5 },
+  /* 18 Orbit         */ { g: ["#F1641E", "#FFC107"], m: "r", U: 30, ov: 9, box: [6.7, 41.3] },
+  /* 19 Grid X        */ { g: ["#FF1E8E", "#9B5CFF"], m: "x" },
+  /* 20 Forward       */ { g: ["#9B5CFF", "#5EE7FF"], m: "r", U: 26, ov: 2.5 },
+  /* 21 Cobalt Links  */ { g: ["#4D6BFF", "#9DB0FF"], m: "x", box: [4.5, 43.5] },
+  /* 22 Ribbon        */ { g: ["#FF3D00", "#FF9A3D"], m: "x" },
+  /* 23 Violet Trio   */ { g: ["#A47CFF", "#6B3BFF"], m: "u", U: 42, box: [4.5, 43.5] },
+  /* 24 Hot Pillow    */ { g: ["#FF3399", "#FF8A5C"], m: "x" },
+  /* 25 Diamonds      */ { g: ["#B03050", "#E8788F"], m: "x", box: [2, 46] },
+  /* 26 Aurora Slide  */ { g: ["#5EE7FF", "#C86BFF"], m: "u", U: 42 },
+  /* 27 Sunset Link   */ { g: ["#FF7A3D", "#FF2E7E"], m: "u", U: 46, box: [4, 44] },
+  /* 28 Ice Steps     */ { g: ["#0A6BEB", "#6FC3FF"], m: "r", U: 26, ov: 3, va: "b", s: { f: SF.space, w: 700 } },
+  /* 29 Red Split     */ { g: ["#FF2B2B", "#FF7A59"], m: "u", U: 42, box: [4, 44] },
+  /* 30 Amber Petals  */ { g: ["#FFB81A", "#FF7A00"], m: "u", U: 42 },
+];
+
 // ── paletas do site (kits 21–30). Tokens em "H S% L%". ─────────────
 const pal = (t) => ({
   "--background": t.bg,
@@ -545,7 +587,7 @@ export const KITS = [
     name: "Amber Petals", idea: "Quatro pétalas em âmbar e laranja.", mark: M.petals, colors: { a: "#FFB81A", b: "#FF7A00" }, tileOn: "#1A1200",
     theme: pal({ bg: "40 12% 4%", fg: "45 30% 96%", card: "40 10% 7%", sec: "40 8% 11%", mut: "40 6% 64%", bor: "40 8% 17%", acc: "41 100% 55%", onFill: "40 60% 6%", n3: "29 100% 50%" }),
   },
-].map((k, i) => ({ ...k, s: S_SPEC[i], s2: S2_SPEC[i], id: i + 1, group: i < 10 ? "mono" : i < 20 ? "color" : "theme" }));
+].map((k, i) => ({ ...k, s: S_SPEC[i], s2: S2_SPEC[i], v4: V4[i], id: i + 1, group: i < 10 ? "mono" : i < 20 ? "color" : "theme" }));
 
 /** Kit pedido na URL (?kit=N, de 1 a 30). Sem parâmetro: null (visual padrão). */
 export const getActiveKit = () => {

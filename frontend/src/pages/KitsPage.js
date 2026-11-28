@@ -1,6 +1,7 @@
 import React from "react";
 import { KITS } from "../components/landing/kits";
 import { KitLogo, KIT_VERSION, KIT_VERSIONS } from "../components/landing/Logo";
+import { V5 } from "../components/landing/LogoV5";
 
 /**
  * Catálogo interno dos 30 logos (rota /kits): símbolo + letra S.
@@ -8,6 +9,11 @@ import { KitLogo, KIT_VERSION, KIT_VERSIONS } from "../components/landing/Logo";
  */
 const BLACK = "#050505";
 const WHITE = "#fafafa";
+// a partir da leva 4 o logo já é colorido por dentro: o ícone usa fundo neutro
+const FULL = KIT_VERSION >= 4;
+// na leva 5 cada logo é uma construção nova, com nome e ideia próprios
+const BUILT = KIT_VERSION === 5;
+const label = (kit) => (BUILT ? V5[kit.id - 1] : kit);
 
 const Swatch = ({ bg, children, label }) => (
   <div className="flex flex-col items-center gap-2">
@@ -21,6 +27,40 @@ const Swatch = ({ bg, children, label }) => (
   </div>
 );
 
+// Folha compacta (?sheet=1): os 30 de uma vez, no preto e no branco
+const SHEET = new URLSearchParams(window.location.search).get("sheet") === "1";
+const Sheet = () => (
+  <div style={{ background: BLACK, padding: 16 }}>
+    {[
+      [BLACK, WHITE],
+      [WHITE, BLACK],
+    ].map(([bg, fg]) => (
+      <div key={bg} style={{ display: "grid", gridTemplateColumns: "repeat(6, 232px)", gap: 8, marginBottom: 8 }}>
+        {KITS.map((kit) => (
+          <div
+            key={kit.id}
+            style={{
+              position: "relative",
+              height: 232,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: bg,
+              border: "1px solid rgba(128,128,128,0.3)",
+              borderRadius: 14,
+            }}
+          >
+            <span style={{ position: "absolute", left: 8, top: 6, font: "11px Geist Mono, monospace", color: "#888" }}>
+              {String(kit.id).padStart(2, "0")}
+            </span>
+            <KitLogo kit={kit} variant="bare" size={176} fg={fg} under={bg} />
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+);
+
 const KitCard = ({ kit }) => {
   const num = String(kit.id).padStart(2, "0");
 
@@ -29,7 +69,7 @@ const KitCard = ({ kit }) => {
       <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-neutral-800 px-6 py-4">
         <h2 className="text-lg font-semibold text-neutral-100" style={{ fontFamily: "Geist, sans-serif" }}>
           <span className="mr-3 font-mono text-sm text-neutral-500">{num}</span>
-          {kit.name}
+          {label(kit).name}
         </h2>
         <a
           href={`/?kit=${kit.id}&v=${KIT_VERSION}`}
@@ -39,7 +79,7 @@ const KitCard = ({ kit }) => {
         >
           Abrir home ao vivo ↗
         </a>
-        <p className="w-full text-sm text-neutral-400">{kit.idea}</p>
+        <p className="w-full text-sm text-neutral-400">{label(kit).idea}</p>
       </header>
 
       <div className="flex flex-wrap items-start gap-4 px-6 py-6">
@@ -50,18 +90,26 @@ const KitCard = ({ kit }) => {
           <KitLogo kit={kit} variant="bare" size={92} fg={BLACK} under={WHITE} />
         </Swatch>
         <Swatch bg="#0c0c0c" label="Ícone">
-          {kit.colors ? <KitLogo kit={kit} size={92} /> : <KitLogo kit={kit} mono size={92} bg={WHITE} fg={BLACK} />}
+          {FULL ? (
+            <KitLogo kit={kit} size={92} bg="#141416" fg={WHITE} />
+          ) : kit.colors ? (
+            <KitLogo kit={kit} size={92} />
+          ) : (
+            <KitLogo kit={kit} mono size={92} bg={WHITE} fg={BLACK} />
+          )}
         </Swatch>
         <Swatch bg={WHITE} label="Mono preto">
           <KitLogo kit={kit} variant="bare" mono size={92} fg={BLACK} under={WHITE} />
         </Swatch>
-        <Swatch bg={BLACK} label="Só símbolo">
-          <KitLogo kit={kit} variant="symbol" size={64} fg={WHITE} under={BLACK} />
+        <Swatch bg={BLACK} label={BUILT ? "Mono branco" : "Só símbolo"}>
+          <KitLogo kit={kit} variant="symbol" size={BUILT ? 92 : 64} fg={WHITE} under={BLACK} />
         </Swatch>
         <Swatch bg="#0c0c0c" label="Pequeno">
           <span className="flex items-end gap-3">
             {[40, 28, 20].map((sz) =>
-              kit.colors ? (
+              FULL ? (
+                <KitLogo key={sz} kit={kit} size={sz} bg="#141416" fg={WHITE} />
+              ) : kit.colors ? (
                 <KitLogo key={sz} kit={kit} size={sz} />
               ) : (
                 <KitLogo key={sz} kit={kit} mono size={sz} bg={WHITE} fg={BLACK} />
@@ -81,13 +129,22 @@ const KitCard = ({ kit }) => {
   );
 };
 
-const GROUPS = [
-  ["mono", "01–10 · Preto e branco"],
-  ["color", "11–20 · Uma cor, site preto e branco"],
-  ["theme", "21–30 · A cor do símbolo vira a paleta do site"],
-];
+const GROUPS = FULL
+  ? [
+      ["mono", "01–10 · Site preto e branco"],
+      ["color", "11–20 · Site preto e branco"],
+      ["theme", "21–30 · A cor do logo vira a paleta do site"],
+    ]
+  : [
+      ["mono", "01–10 · Preto e branco"],
+      ["color", "11–20 · Uma cor, site preto e branco"],
+      ["theme", "21–30 · A cor do símbolo vira a paleta do site"],
+    ];
 
-const KitsPage = () => (
+const KitsPage = () =>
+  SHEET ? (
+    <Sheet />
+  ) : (
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1500px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
@@ -109,9 +166,9 @@ const KitsPage = () => (
         ))}
       </nav>
       <p className="mt-4 max-w-3xl text-neutral-400">
-        Trinta logos. As versões ficam todas guardadas: troque acima. Cada card mostra o logo no preto,
-        no branco, como ícone, em uma cor só, o símbolo sozinho e os tamanhos pequenos, mais o print
-        da home com ele aplicado.
+        Trinta logos por versão. As versões ficam todas guardadas: troque acima. Cada card mostra o
+        logo no preto, no branco, como ícone, em uma cor só e nos tamanhos pequenos, mais o print da
+        home com ele aplicado.
       </p>
 
       {GROUPS.map(([group, title]) => (
@@ -126,6 +183,6 @@ const KitsPage = () => (
       ))}
     </div>
   </div>
-);
+  );
 
 export default KitsPage;
