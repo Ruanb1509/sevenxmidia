@@ -16,6 +16,7 @@ import "../src/App.css";
 import AboutPage from "./pages/AboutPage";
 import DashboardPage from "./pages/DashboardPage";
 import KitsPage from "./pages/KitsPage";
+import LevasPage from "./pages/LevasPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
 
@@ -47,6 +48,7 @@ function App() {
             <Route path="/cancel" element={<CancelPage />} />
             {/* Catálogo interno de identidade (temporário) */}
             <Route path="/kits" element={<KitsPage />} />
+            <Route path="/levas" element={<LevasPage />} />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-center" />
