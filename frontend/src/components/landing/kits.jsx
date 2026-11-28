@@ -594,8 +594,8 @@ export const getActiveKit = () => {
   const q = new URLSearchParams(window.location.search);
   const n = Number(q.get("kit"));
   if (n >= 1 && n <= KITS.length) return KITS[n - 1];
-  // a leva 10 tem mais logos que kits: o item só carrega o número (cores e paleta vêm do desenho)
-  if (Number(q.get("v")) === 10 && n > KITS.length && n <= 60) return { ...KITS[(n - 1) % KITS.length], id: n };
+  // as levas 9.5 e 10 têm mais logos que kits: o item só carrega o número (cores e paleta vêm do desenho)
+  if ([9.5, 10].includes(Number(q.get("v"))) && n > KITS.length && n <= 60) return { ...KITS[(n - 1) % KITS.length], id: n };
   return null;
 };
 

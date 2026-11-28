@@ -5,6 +5,7 @@ import { Mixed } from "./LogoV6";
 import { Remix, v7Source } from "./LogoV7";
 import { Finished } from "./LogoV8";
 import { Finished9, v9Source } from "./LogoV9";
+import { Finished9b, v9bSource } from "./LogoV9b";
 import { Finished10, v10Source } from "./LogoV10";
 
 /**
@@ -67,7 +68,8 @@ export const LogoTile = ({ size = 58 }) => (
  *   7 = Halftone e os dez favoritos da leva 4, redesenhados com as construções da leva 5
  *   8 = os logos da leva 7 com acabamento só no logo (grão, luz, relevo), exportados em PNG
  *   9 = os 20 kits que sobraram da leva 4 + ideias livres, já com o acabamento da leva 8
- *  10 = união das texturizadas (leva 8) com a leva 9: 48 combinações cruzadas
+ * 9.5 = a antiga leva 10: união das texturizadas (leva 8) com a leva 9, 48 combinações
+ *  10 = a leva 0 (os símbolos sem letra) mesclada com a leva 9, sempre em duas cores
  */
 export const KIT_VERSIONS = [
   [1, "Símbolo compondo o S"],
@@ -79,7 +81,8 @@ export const KIT_VERSIONS = [
   [7, "Halftone e os dez favoritos, redesenhados juntos"],
   [8, "Leva 7 com acabamento só no logo (PNG), vista como ícone de guia"],
   [9, "Os 20 que sobraram + ideias livres, já com acabamento (PNG)"],
-  [10, "União das texturizadas (leva 8) com a leva 9"],
+  [9.5, "A antiga leva 10: texturizadas (leva 8) × leva 9"],
+  [10, "Leva 0 (símbolos) mesclada com a leva 9, em duas cores"],
 ];
 export const KIT_VERSION = (() => {
   const v = Number(new URLSearchParams(window.location.search).get("v"));
@@ -88,7 +91,7 @@ export const KIT_VERSION = (() => {
 
 /** Kit que dá a paleta da home: nas levas 7 a 9 é o kit de origem do logo. */
 export const themeKit = (kit) =>
-  KIT_VERSION === 10 ? v10Source(kit) : KIT_VERSION === 9 ? v9Source(kit) : KIT_VERSION >= 7 ? v7Source(kit) : kit;
+  KIT_VERSION === 10 ? v10Source(kit) : KIT_VERSION === 9.5 ? v9bSource(kit) : KIT_VERSION === 9 ? v9Source(kit) : KIT_VERSION >= 7 ? v7Source(kit) : kit;
 
 const MONO = { a: "currentColor", b: "currentColor", c: "currentColor", ob: 0.5, oc: 0.28 };
 const fgOr = (c) => (c === "fg" ? "currentColor" : c);
@@ -401,7 +404,7 @@ export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg
   const ver = v || KIT_VERSION;
   // Levas 8 a 10: logo com acabamento. A textura fica só no logo; o fundo é sempre neutro.
   if (ver >= 8) {
-    const Fin = ver === 10 ? Finished10 : ver === 9 ? Finished9 : Finished;
+    const Fin = ver === 10 ? Finished10 : ver === 9.5 ? Finished9b : ver === 9 ? Finished9 : Finished;
     if (variant === "tile") {
       return (
         <span

@@ -61,24 +61,31 @@ export const Finish = ({ specs, kit, size }) => {
   const id = React.useId().replace(/:/g, "");
   const spec = specs[kit.id - 1];
   const d = React.useMemo(() => spec.draw({ id }), [spec, id]);
-  const { w, h, el, el2, pad = 0, gbox } = d;
-  const [c1, c2] = KITS[spec.src - 1].v4.g;
+  const { w, h, pad = 0 } = d;
+  // camadas: cada uma tem a sua máscara e a sua tinta (o degradê de um kit, ou a cor do texto)
+  const layers = d.layers || [{ el: d.el, src: spec.src, gbox: d.gbox }, d.el2 && { el: d.el2, fg: true }].filter(Boolean);
 
   const k = SAFE / Math.max(w, h);
   const fit = `translate(${n(24 - (k * w) / 2)} ${n(24 - (k * h) / 2)}) scale(${n(k)})`;
   const box = { x: -pad, y: -pad, width: n(w + 2 * pad), height: n(h + 2 * pad) };
-  const [gx1, gy1, gx2, gy2] = gbox || [0, 0, w, h];
   const u = (name) => `url(#${name}${id})`;
 
   return (
     <svg viewBox="0 0 48 48" style={{ display: "block", width: size, height: size, flexShrink: 0 }} aria-hidden="true">
       <defs>
-        <linearGradient id={`g${id}`} gradientUnits="userSpaceOnUse" x1={n(gx1)} y1={n(gy1)} x2={n(gx2)} y2={n(gy2)}>
-          <stop offset="0" stopColor={mix(c1, "#ffffff", 0.34)} />
-          <stop offset="0.36" stopColor={c1} />
-          <stop offset="0.8" stopColor={c2} />
-          <stop offset="1" stopColor={deep(c1, c2)} />
-        </linearGradient>
+        {layers.map((ly, i) => {
+          if (ly.fg) return null;
+          const [c1, c2] = KITS[ly.src - 1].v4.g;
+          const [gx1, gy1, gx2, gy2] = ly.gbox || [0, 0, w, h];
+          return (
+            <linearGradient key={`g${i}`} id={`g${i}${id}`} gradientUnits="userSpaceOnUse" x1={n(gx1)} y1={n(gy1)} x2={n(gx2)} y2={n(gy2)}>
+              <stop offset="0" stopColor={mix(c1, "#ffffff", 0.34)} />
+              <stop offset="0.36" stopColor={c1} />
+              <stop offset="0.8" stopColor={c2} />
+              <stop offset="1" stopColor={deep(c1, c2)} />
+            </linearGradient>
+          );
+        })}
         {/* luz de cima-esquerda e sombra de baixo-direita */}
         <linearGradient id={`sh${id}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={n(w * 0.75)} y2={n(h)}>
           <stop offset="0" stopColor="#fff" stopOpacity="0.32" />
@@ -88,14 +95,11 @@ export const Finish = ({ specs, kit, size }) => {
           <stop offset="0.4" stopColor="#000" stopOpacity="0" />
           <stop offset="1" stopColor="#000" stopOpacity="0.22" />
         </linearGradient>
-        <mask id={`m${id}`} maskUnits="userSpaceOnUse" {...box}>
-          {el}
-        </mask>
-        {el2 && (
-          <mask id={`n${id}`} maskUnits="userSpaceOnUse" {...box}>
-            {el2}
+        {layers.map((ly, i) => (
+          <mask key={`m${i}`} id={`m${i}${id}`} maskUnits="userSpaceOnUse" {...box}>
+            {ly.el}
           </mask>
-        )}
+        ))}
         {/* grão fino: salpicos escuros e claros */}
         <filter id={`gr${id}`} filterUnits="userSpaceOnUse" {...box} colorInterpolationFilters="sRGB">
           <feTurbulence type="fractalNoise" baseFrequency="3.1" numOctaves="2" seed={kit.id} result="t" />
@@ -131,22 +135,16 @@ export const Finish = ({ specs, kit, size }) => {
         </filter>
       </defs>
       <g transform={fit}>
-        <g filter={u("bv")}>
-          <g mask={u("m")}>
-            <rect {...box} fill={u("g")} />
-            <rect {...box} fill={u("sh")} />
-            <rect {...box} fill={u("sd")} />
-            <rect {...box} filter={u("gr")} opacity="0.2" />
-          </g>
-          {el2 && (
-            <g mask={u("n")}>
-              <rect {...box} fill="currentColor" />
+        {layers.map((ly, i) => (
+          <g key={i} filter={u("bv")}>
+            <g mask={u(`m${i}`)}>
+              <rect {...box} fill={ly.fg ? "currentColor" : u(`g${i}`)} />
               <rect {...box} fill={u("sh")} />
               <rect {...box} fill={u("sd")} />
-              <rect {...box} filter={u("gr")} opacity="0.14" />
+              <rect {...box} filter={u("gr")} opacity={ly.fg ? 0.14 : 0.2} />
             </g>
-          )}
-        </g>
+          </g>
+        ))}
       </g>
     </svg>
   );

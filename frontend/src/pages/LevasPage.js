@@ -7,10 +7,11 @@ import { Mixed, V6, V6_CONFIGS } from "../components/landing/LogoV6";
 import { Remix, V7, V7_CONFIGS } from "../components/landing/LogoV7";
 import { PngLogo, BrowserTab } from "../components/landing/LogoV8";
 import { V9, V9_CONFIGS } from "../components/landing/LogoV9";
+import { V9B, V9B_CONFIGS, V9B_ITEMS } from "../components/landing/LogoV9b";
 import { V10, V10_CONFIGS, V10_ITEMS } from "../components/landing/LogoV10";
 
 /**
- * Rota /levas: as levas 0 a 10 do catálogo de logos numa página só,
+ * Rota /levas: as levas 6 a 10 do catálogo de logos numa página só,
  * sem trocar de versão. Página de trabalho, fora do site público.
  */
 const BLACK = "#050505";
@@ -102,9 +103,20 @@ const LEVAS = [
     min: 470,
   },
   {
+    v: 9.5,
+    title: "Leva 9.5",
+    sub: "A antiga leva 10, guardada: a união das texturizadas (leva 8) com a leva 9, em 48 combinações cruzadas.",
+    name: (kit) => V9B[kit.id - 1].name,
+    groups: V9B_CONFIGS,
+    groupOf: (kit) => V9B[kit.id - 1].cfg,
+    items: V9B_ITEMS,
+    png: true,
+    min: 470,
+  },
+  {
     v: 10,
     title: "Leva 10",
-    sub: "A união das texturizadas (leva 8) com a leva 9. Não é um para um: são 48 combinações cruzadas, de cinco jeitos, só com os pares que encaixam. Mesmo formato final: acabamento só no logo, PNG transparente, preto e branco puros e ícone de guia.",
+    sub: "A leva 0 (os 30 símbolos, sem letra) mesclada com a leva 9. O símbolo entra no lugar do X, no lugar do S, por baixo das letras, por cima como textura ou como ponto final. Nenhum é monocromático: letras e símbolo têm cores diferentes, e nenhuma dupla de cores se repete.",
     name: (kit) => V10[kit.id - 1].name,
     groups: V10_CONFIGS,
     groupOf: (kit) => V10[kit.id - 1].cfg,
@@ -113,6 +125,9 @@ const LEVAS = [
     min: 470,
   },
 ];
+
+// a página mostra só da leva 6 em diante; as anteriores continuam salvas no catálogo (/kits)
+const SHOWN = LEVAS.filter((l) => l.v >= 6);
 
 const Tile = ({ bg, fg, children }) => (
   <div
@@ -220,15 +235,15 @@ const LevasPage = () => (
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1560px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-        SevenX — levas 0 a 10 juntas
+        SevenX — levas 6 a 10
       </h1>
       <p className="mt-3 max-w-3xl text-neutral-400">
-        Os 348 logos das onze levas numa página só, cada um no preto e no branco (nas levas 1 a 3, também como
-        ícone). Nas levas 8 a 10 eles são PNGs com
-        acabamento e aparecem também como ícone de guia do navegador. Clique em qualquer um para abrir a home com ele.
+        Da leva 6 em diante, numa página só, cada logo no preto e no branco. Nas levas 8 a 10 eles são PNGs com
+        acabamento e aparecem também como ícone de guia do navegador. As levas 0 a 5 continuam salvas no catálogo
+        completo. Clique em qualquer logo para abrir a home com ele.
       </p>
       <nav className="mt-5 flex flex-wrap gap-2 text-sm">
-        {LEVAS.map((l) => (
+        {SHOWN.map((l) => (
           <a key={l.v} href={`#leva-${l.v}`} className="rounded-full border border-neutral-700 px-4 py-2 text-neutral-200 hover:border-neutral-400">
             Ir para a {l.title.toLowerCase()}
           </a>
@@ -238,7 +253,7 @@ const LevasPage = () => (
         </a>
       </nav>
 
-      {LEVAS.map((leva) => (
+      {SHOWN.map((leva) => (
         <section key={leva.v} id={`leva-${leva.v}`} className="pt-12">
           <h2 className="text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
             {leva.title}
