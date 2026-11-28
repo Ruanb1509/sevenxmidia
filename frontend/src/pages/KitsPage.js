@@ -1,0 +1,131 @@
+import React from "react";
+import { KITS } from "../components/landing/kits";
+import { KitLogo, KIT_VERSION, KIT_VERSIONS } from "../components/landing/Logo";
+
+/**
+ * Catálogo interno dos 30 logos (rota /kits): símbolo + letra S.
+ * Página de trabalho para escolher o logo — não faz parte do site público.
+ */
+const BLACK = "#050505";
+const WHITE = "#fafafa";
+
+const Swatch = ({ bg, children, label }) => (
+  <div className="flex flex-col items-center gap-2">
+    <div
+      className="flex h-[128px] min-w-[128px] items-center justify-center rounded-2xl px-5"
+      style={{ background: bg, border: "1px solid rgba(128,128,128,0.25)" }}
+    >
+      {children}
+    </div>
+    <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-500">{label}</span>
+  </div>
+);
+
+const KitCard = ({ kit }) => {
+  const num = String(kit.id).padStart(2, "0");
+
+  return (
+    <article className="overflow-hidden rounded-3xl border border-neutral-800 bg-neutral-950">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-neutral-800 px-6 py-4">
+        <h2 className="text-lg font-semibold text-neutral-100" style={{ fontFamily: "Geist, sans-serif" }}>
+          <span className="mr-3 font-mono text-sm text-neutral-500">{num}</span>
+          {kit.name}
+        </h2>
+        <a
+          href={`/?kit=${kit.id}&v=${KIT_VERSION}`}
+          target="_blank"
+          rel="noreferrer"
+          className="font-mono text-[11px] uppercase tracking-widest text-neutral-400 underline-offset-4 hover:text-white hover:underline"
+        >
+          Abrir home ao vivo ↗
+        </a>
+        <p className="w-full text-sm text-neutral-400">{kit.idea}</p>
+      </header>
+
+      <div className="flex flex-wrap items-start gap-4 px-6 py-6">
+        <Swatch bg={BLACK} label="No preto">
+          <KitLogo kit={kit} variant="bare" size={92} fg={WHITE} under={BLACK} />
+        </Swatch>
+        <Swatch bg={WHITE} label="No branco">
+          <KitLogo kit={kit} variant="bare" size={92} fg={BLACK} under={WHITE} />
+        </Swatch>
+        <Swatch bg="#0c0c0c" label="Ícone">
+          {kit.colors ? <KitLogo kit={kit} size={92} /> : <KitLogo kit={kit} mono size={92} bg={WHITE} fg={BLACK} />}
+        </Swatch>
+        <Swatch bg={WHITE} label="Mono preto">
+          <KitLogo kit={kit} variant="bare" mono size={92} fg={BLACK} under={WHITE} />
+        </Swatch>
+        <Swatch bg={BLACK} label="Só símbolo">
+          <KitLogo kit={kit} variant="symbol" size={64} fg={WHITE} under={BLACK} />
+        </Swatch>
+        <Swatch bg="#0c0c0c" label="Pequeno">
+          <span className="flex items-end gap-3">
+            {[40, 28, 20].map((sz) =>
+              kit.colors ? (
+                <KitLogo key={sz} kit={kit} size={sz} />
+              ) : (
+                <KitLogo key={sz} kit={kit} mono size={sz} bg={WHITE} fg={BLACK} />
+              )
+            )}
+          </span>
+        </Swatch>
+      </div>
+
+      <img
+        src={`${process.env.PUBLIC_URL}/kits/v${KIT_VERSION}/kit-${num}.png`}
+        alt={`Home com o logo ${num}`}
+        loading="lazy"
+        className="block w-full border-t border-neutral-800"
+      />
+    </article>
+  );
+};
+
+const GROUPS = [
+  ["mono", "01–10 · Preto e branco"],
+  ["color", "11–20 · Uma cor, site preto e branco"],
+  ["theme", "21–30 · A cor do símbolo vira a paleta do site"],
+];
+
+const KitsPage = () => (
+  <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
+    <div className="mx-auto max-w-[1500px]">
+      <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
+        SevenX — 30 logos
+      </h1>
+      <nav className="mt-6 flex flex-wrap gap-2">
+        {KIT_VERSIONS.map(([n, label]) => (
+          <a
+            key={n}
+            href={`/kits?v=${n}`}
+            className={`rounded-full border px-4 py-2 text-sm ${
+              n === KIT_VERSION
+                ? "border-white bg-white font-semibold text-black"
+                : "border-neutral-700 text-neutral-300 hover:border-neutral-400"
+            }`}
+          >
+            Versão {n} · {label}
+          </a>
+        ))}
+      </nav>
+      <p className="mt-4 max-w-3xl text-neutral-400">
+        Trinta logos. As versões ficam todas guardadas: troque acima. Cada card mostra o logo no preto,
+        no branco, como ícone, em uma cor só, o símbolo sozinho e os tamanhos pequenos, mais o print
+        da home com ele aplicado.
+      </p>
+
+      {GROUPS.map(([group, title]) => (
+        <section key={group}>
+          <h3 className="mb-5 mt-12 font-mono text-xs uppercase tracking-[0.2em] text-neutral-500">{title}</h3>
+          <div className="grid gap-6 xl:grid-cols-2">
+            {KITS.filter((k) => k.group === group).map((kit) => (
+              <KitCard key={kit.id} kit={kit} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+);
+
+export default KitsPage;

@@ -15,6 +15,7 @@ import CancelPage from "../src/pages/CancelPage";
 import "../src/App.css";
 import AboutPage from "./pages/AboutPage";
 import DashboardPage from "./pages/DashboardPage";
+import KitsPage from "./pages/KitsPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
 
@@ -44,6 +45,8 @@ function App() {
             <Route path="/refund" element={<RefundPage />} />
             <Route path="/success" element={<SuccessPage />} />
             <Route path="/cancel" element={<CancelPage />} />
+            {/* Catálogo interno de identidade (temporário) */}
+            <Route path="/kits" element={<KitsPage />} />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-center" />

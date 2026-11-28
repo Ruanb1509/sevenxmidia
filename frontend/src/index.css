@@ -1,5 +1,20 @@
 @import url('https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap');
 @import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Doto:wght@400..900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap');
+/* fontes do S nos logos do catálogo (/kits) */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,500..900;1,500..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@500..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Abril+Fatface&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Gloock&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -83,3 +98,109 @@ html {
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--muted-foreground));
 }
+
+/* ───────── Landing (escopo .lx) ─────────
+   Preto e branco com vermelho só nos destaques; a palavra de destaque
+   dos títulos usa letra de quadradinhos (Doto). Os tokens abaixo só
+   valem dentro de .lx; o resto do site continua com os tokens globais. */
+.lx {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 4%;
+  --card: 0 0% 98%;
+  --card-foreground: 0 0% 4%;
+  --primary: 0 0% 4%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 0 0% 95%;
+  --secondary-foreground: 0 0% 4%;
+  --muted: 0 0% 95%;
+  --muted-foreground: 0 0% 40%;
+  --border: 0 0% 88%;
+  --input: 0 0% 88%;
+  --accent: 2 92% 50%;
+  --accent-foreground: 0 0% 100%;
+  --lx-fill: 0 0% 4%;
+  --lx-on-fill: 0 0% 98%;
+  /* as 3 redes do gráfico */
+  --lx-n1: 2 92% 50%;
+  --lx-n2: 0 0% 4%;
+  --lx-n3: 0 0% 58%;
+  --lx-display: 'Geist';
+  --lx-display-weight: 600;
+  --lx-tracking: -0.045em;
+  --lx-head-scale: 0.92;
+  --lx-accent-font: 'Doto';
+  --lx-accent-style: normal;
+  --lx-accent-weight: 900;
+  --lx-accent-tracking: -0.06em;
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.dark .lx {
+  --background: 0 0% 2%;
+  --foreground: 0 0% 98%;
+  --card: 0 0% 5%;
+  --card-foreground: 0 0% 98%;
+  --primary: 0 0% 98%;
+  --primary-foreground: 0 0% 4%;
+  --secondary: 0 0% 9%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 0 0% 9%;
+  --muted-foreground: 0 0% 62%;
+  --border: 0 0% 15%;
+  --input: 0 0% 15%;
+  --accent: 2 100% 58%;
+  --accent-foreground: 0 0% 100%;
+  --lx-fill: 0 0% 98%;
+  --lx-on-fill: 0 0% 4%;
+  --lx-n1: 2 100% 58%;
+  --lx-n2: 0 0% 98%;
+  --lx-n3: 0 0% 44%;
+}
+.lx h1, .lx h2, .lx h3 {
+  font-family: var(--lx-display), sans-serif;
+  font-weight: var(--lx-display-weight);
+  letter-spacing: var(--lx-tracking);
+  zoom: var(--lx-head-scale);
+}
+.lx .lx-serif {
+  font-family: var(--lx-accent-font), monospace;
+  font-style: var(--lx-accent-style);
+  font-weight: var(--lx-accent-weight);
+  letter-spacing: var(--lx-accent-tracking);
+}
+.lx-fill {
+  background: hsl(var(--lx-fill));
+  color: hsl(var(--lx-on-fill));
+}
+.lx-dots {
+  background-image: radial-gradient(hsl(var(--foreground) / 0.13) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.lx-marquee {
+  display: flex;
+  width: max-content;
+  animation: lx-marquee 36s linear infinite;
+}
+@keyframes lx-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.lx-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: hsl(var(--accent));
+  animation: lx-blink 1s steps(1) infinite;
+}
+@keyframes lx-blink { 50% { opacity: 0; } }
+.lx-travel { animation: lx-travel 4.5s ease-in-out infinite; }
+@keyframes lx-travel {
+  0% { top: 0; opacity: 0; }
+  10%, 90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lx-marquee, .lx-caret, .lx-travel { animation: none; }
+}
+

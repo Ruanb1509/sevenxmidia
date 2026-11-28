@@ -1,0 +1,324 @@
+import React from "react";
+
+/**
+ * Marca PROVISÓRIA — o logo definitivo ainda vai ser decidido.
+ * Usa a mesma letra de quadradinhos (Doto) da palavra de destaque do
+ * título, com o ponto vermelho.
+ */
+const DOT = {
+  display: "inline-block",
+  width: "0.16em",
+  height: "0.16em",
+  borderRadius: "50%",
+  background: "hsl(var(--accent))",
+  marginLeft: "0.06em",
+};
+
+const matrix = {
+  fontFamily: "'Doto', monospace",
+  fontWeight: 900,
+  lineHeight: 1,
+  letterSpacing: "-0.02em",
+  userSelect: "none",
+};
+
+/** Nome por extenso, para a navegação e o rodapé. */
+export const Wordmark = ({ size = 24, className = "" }) => (
+  <span
+    className={`inline-flex items-baseline ${className}`}
+    role="img"
+    aria-label="SevenX"
+    style={{ ...matrix, fontSize: size }}
+  >
+    SEVENX
+    <span style={DOT} />
+  </span>
+);
+
+/** Quadradinho usado como roteador no gráfico do hero. */
+export const LogoTile = ({ size = 58 }) => (
+  <span
+    aria-hidden="true"
+    className="lx-fill inline-flex items-center justify-center"
+    style={{ width: size, height: size, borderRadius: size * 0.24 }}
+  >
+    <span className="inline-flex items-baseline" style={{ ...matrix, fontSize: size * 0.6 }}>
+      SX
+      <span style={{ ...DOT, width: "0.14em", height: "0.14em" }} />
+    </span>
+  </span>
+);
+
+/**
+ * Versões do catálogo (ficam todas guardadas; ?v=N na URL escolhe):
+ *   1 = o símbolo compõe o S (expoente, canto, vazado...)
+ *   2 = S à esquerda e símbolo fundidos numa peça só (sobrepostos, três tons)
+ *   3 = igual à 2, mas com as letras "Sx" à esquerda
+ */
+export const KIT_VERSIONS = [
+  [1, "Símbolo compondo o S"],
+  [2, "S e símbolo fundidos numa peça só"],
+  [3, "Sx e símbolo fundidos numa peça só"],
+];
+export const KIT_VERSION = (() => {
+  const v = Number(new URLSearchParams(window.location.search).get("v"));
+  return KIT_VERSIONS.some(([n]) => n === v) ? v : 3;
+})();
+
+const MONO = { a: "currentColor", b: "currentColor", c: "currentColor", ob: 0.5, oc: 0.28 };
+const fgOr = (c) => (c === "fg" ? "currentColor" : c);
+
+/** O símbolo puro (SVG 48×48). halo = contorno na cor do fundo, para separar camadas. */
+const SymbolSvg = ({ kit, mono, colors, markBg, halo, style }) => {
+  const id = React.useId().replace(/:/g, "");
+  const src = colors || kit.colors;
+  const useGrad = !mono && !colors && kit.grad;
+  let pal = MONO;
+  if (!mono && src) {
+    pal = { a: fgOr(src.a), b: fgOr(src.b || src.a), c: fgOr(src.c || src.b || src.a), ob: 1, oc: 1 };
+  }
+  const p = { ...pal, a: useGrad ? `url(#g${id})` : pal.a, bg: markBg };
+  return (
+    <svg viewBox="-4 -4 56 56" style={{ display: "block", overflow: "visible", ...style }} aria-hidden="true">
+      <defs>
+        {useGrad && (
+          <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor={kit.grad[0]} />
+            <stop offset="1" stopColor={kit.grad[1]} />
+          </linearGradient>
+        )}
+        {halo && (
+          <filter id={`h${id}`} x="-20%" y="-20%" width="140%" height="140%">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d" />
+            <feFlood style={{ floodColor: markBg }} result="f" />
+            <feComposite in="f" in2="d" operator="in" result="o" />
+            <feMerge>
+              <feMergeNode in="o" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        )}
+      </defs>
+      <g filter={halo ? `url(#h${id})` : undefined}>{kit.mark(p)}</g>
+    </svg>
+  );
+};
+
+// Composições S + símbolo. Tudo em "em" dentro de uma caixa 1×1.
+//   s: [tamanho, centroX, centroY]   m (símbolo): [tamanho, centroX, centroY]
+const LAYOUTS = {
+  exponent: { s: [0.9, 0.38, 0.55], m: [0.36, 0.8, 0.22] },
+  corner: { s: [0.94, 0.42, 0.56], m: [0.5, 0.75, 0.27], halo: true },
+  tail: { s: [0.84, 0.34, 0.54], m: [0.46, 0.76, 0.52], halo: true },
+  foot: { s: [0.92, 0.42, 0.5], m: [0.44, 0.76, 0.74], halo: true },
+  lead: { s: [0.84, 0.66, 0.54], m: [0.46, 0.24, 0.52], halo: true },
+  under: { s: [1.12, 0.5, 0.56], sTone: 0.36, m: [0.54, 0.5, 0.5], halo: true },
+  outline: { s: [1.1, 0.5, 0.56], sOutline: true, m: [0.5, 0.5, 0.5], halo: true },
+  carve: { m: [1, 0.5, 0.5], s: [0.62, 0.5, 0.53], sBg: true },
+  inside: { m: [1, 0.5, 0.5], s: [0.34, 0.5, 0.52] },
+};
+
+/** S + símbolo, sem moldura. size = lado da caixa em px. */
+const Combo = ({ kit, size, mono, colors, markBg }) => {
+  const spec = kit.s;
+  const L = LAYOUTS[spec.layout];
+  const [ss, sx, sy] = L.s;
+  const [ms, mx, my] = L.m;
+  const k = spec.k || 1;
+
+  let sStyle = {};
+  if (L.sOutline) sStyle = { WebkitTextFillColor: "transparent", WebkitTextStroke: "0.028em currentColor" };
+  if (L.sBg) sStyle = { color: markBg };
+  if (spec.stripes) {
+    sStyle = {
+      WebkitTextFillColor: "transparent",
+      backgroundImage: "repeating-linear-gradient(currentColor 0 0.085em, transparent 0.085em 0.13em)",
+      WebkitBackgroundClip: "text",
+      backgroundClip: "text",
+    };
+  }
+
+  const letter = (
+    <span
+      key="s"
+      style={{
+        position: "absolute",
+        left: `${sx}em`,
+        top: `${sy}em`,
+        transform: "translate(-50%, -50%)",
+        lineHeight: 1,
+        fontFamily: spec.f,
+        fontWeight: spec.w,
+        fontStyle: spec.i ? "italic" : "normal",
+        opacity: L.sTone || 1,
+        ...(spec.st || {}),
+        ...sStyle,
+      }}
+    >
+      <span style={{ fontSize: `${ss * k}em` }}>S</span>
+    </span>
+  );
+  const symbol = (
+    <span
+      key="m"
+      style={{
+        position: "absolute",
+        left: `${mx - ms / 2}em`,
+        top: `${my - ms / 2}em`,
+        width: `${ms}em`,
+        height: `${ms}em`,
+      }}
+    >
+      <SymbolSvg kit={kit} mono={mono} colors={colors} markBg={markBg} halo={L.halo} style={{ width: "100%", height: "100%" }} />
+    </span>
+  );
+  // nas composições "carve"/"inside" o S fica por cima do símbolo
+  const sOnTop = spec.layout === "carve" || spec.layout === "inside";
+
+  return (
+    <span style={{ position: "relative", display: "block", width: "1em", height: "1em", fontSize: size, userSelect: "none" }}>
+      {sOnTop ? [symbol, letter] : [letter, symbol]}
+    </span>
+  );
+};
+
+/**
+ * Versão 2: S à esquerda e símbolo fundidos numa peça só (um único SVG).
+ *  - o S usa a mesma cor — ou o mesmo degradê, contínuo — do símbolo
+ *  - o símbolo entra por cima da ponta direita do S, num tom mais leve
+ *  - onde os dois se cruzam aparece um terceiro tom, como tinta sobreposta
+ * size = altura em px. A largura é 1,5× a altura.
+ */
+// geometria por quantidade de letras: fim do texto, início do símbolo, viewBox
+const FUSED_GEO = {
+  S: { end: 30, sx: 13, x0: -8, w: 72 },
+  // "Sx" inteiro e legível; o símbolo (mesmo tamanho da versão com S) cobre só a ponta do x
+  Sx: { end: 50, sx: 33, x0: -22, w: 106 },
+};
+const WHITE_MASK = { a: "#fff", b: "#fff", c: "#fff", ob: 1, oc: 1, bg: "#000" };
+
+const Fused = ({ kit, size, mono, colors, markBg, letters = "S" }) => {
+  const G = FUSED_GEO[letters];
+  const id = React.useId().replace(/:/g, "");
+  const spec = kit.s2;
+  const src = mono ? null : colors || kit.colors;
+  const grad = !mono && !colors && kit.grad;
+
+  let pal = MONO;
+  if (src) pal = { a: fgOr(src.a), b: fgOr(src.b || src.a), c: fgOr(src.c || src.b || src.a), ob: 1, oc: 1 };
+  const ink = grad ? `url(#g${id})` : pal.a;
+  const p = { ...pal, a: ink, bg: markBg };
+  // cor sólida para o tom do cruzamento (degradê/variável não serve de tinta)
+  const cross = typeof markBg === "string" && !markBg.includes("gradient") ? markBg : "#000";
+
+  const SX = G.sx; // o símbolo cobre ~11 unidades da ponta da última letra
+  const text = {
+    x: G.end,
+    y: 42,
+    textAnchor: "end",
+    fontFamily: spec.f,
+    fontWeight: spec.w,
+    fontStyle: spec.i ? "italic" : "normal",
+    fontSize: 50 * (spec.k || 1) * (G.scale || 1),
+    letterSpacing: G.track || 0,
+    style: spec.st,
+  };
+
+  return (
+    <svg
+      viewBox={`${G.x0} 0 ${G.w} 48`}
+      style={{ display: "block", height: size, width: (size * G.w) / 48, overflow: "visible", flexShrink: 0 }}
+      aria-hidden="true"
+    >
+      <defs>
+        {grad && (
+          <linearGradient id={`g${id}`} gradientUnits="userSpaceOnUse" x1={G.x0 + 4} y1="0" x2={G.x0 + G.w - 8} y2="48">
+            <stop offset="0" stopColor={kit.grad[0]} />
+            <stop offset="1" stopColor={kit.grad[1]} />
+          </linearGradient>
+        )}
+        <mask id={`m${id}`} maskUnits="userSpaceOnUse" x={G.x0} y="0" width={G.w} height="48">
+          <g transform={`translate(${SX} 0)`}>{kit.mark(WHITE_MASK)}</g>
+        </mask>
+      </defs>
+      {/* 1. o S, cheio */}
+      <text {...text} fill={ink}>
+        {letters}
+      </text>
+      {/* 2. o símbolo por cima, num tom mais leve */}
+      <g transform={`translate(${SX} 0)`} opacity="0.62">
+        {kit.mark(p)}
+      </g>
+      {/* 3. o cruzamento: a parte do S coberta pelo símbolo ganha um terceiro tom */}
+      <text {...text} fill={cross} opacity="0.2" mask={`url(#m${id})`}>
+        {letters}
+      </text>
+    </svg>
+  );
+};
+
+/**
+ * Logo de um kit do catálogo: símbolo + S.
+ *  - variant "bare": sem moldura, nas cores do kit
+ *  - variant "tile": ícone de app — quadrado na cor do kit, logo por cima
+ *  - variant "symbol": só o símbolo, sem o S (referência)
+ *  - mono: ignora as cores do kit e usa só fg/bg (versões preto e branco)
+ */
+export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg, under }) => {
+  if (variant === "bare" || variant === "symbol") {
+    const markBg = under || "hsl(var(--background))";
+    return (
+      <span role="img" aria-label="SevenX" style={{ display: "inline-flex", flexShrink: 0, color: fg || "hsl(var(--foreground))" }}>
+        {variant === "symbol" ? (
+          <SymbolSvg kit={kit} mono={mono} markBg={markBg} style={{ width: size, height: size }} />
+        ) : KIT_VERSION >= 2 ? (
+          <Fused kit={kit} size={size * 0.72} mono={mono} markBg={markBg} letters={KIT_VERSION === 3 ? "Sx" : "S"} />
+        ) : (
+          <Combo kit={kit} size={size} mono={mono} markBg={markBg} />
+        )}
+      </span>
+    );
+  }
+
+  const colored = !mono && kit.colors;
+  const gradCss = kit.grad ? `linear-gradient(135deg, ${kit.grad[0]}, ${kit.grad[1]})` : null;
+  const solid = colored ? kit.tileBg || (kit.colors.a === "fg" ? "#111111" : kit.colors.a) : null;
+  const tileBg = bg || (colored ? kit.tileBg || gradCss || solid : mono ? "#111" : "hsl(var(--lx-fill))");
+  const on = fg || (colored ? kit.tileOn || "#FFFFFF" : mono ? "#fff" : "hsl(var(--lx-on-fill))");
+  // recortes e contornos precisam de uma cor sólida
+  const markBg = bg || (colored ? kit.tileBg || (gradCss ? kit.grad[0] : solid) : mono ? "#111" : "hsl(var(--lx-fill))");
+
+  return (
+    <span
+      role="img"
+      aria-label="SevenX"
+      style={{
+        width: size,
+        height: size,
+        flexShrink: 0,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+        borderRadius: size * 0.24,
+        background: tileBg,
+        color: on,
+      }}
+    >
+      {KIT_VERSION >= 2 ? (
+        <Fused
+          kit={kit}
+          size={size * (KIT_VERSION === 3 ? 0.4 : 0.48)}
+          mono={!kit.tileColors || mono}
+          colors={mono ? null : kit.tileColors}
+          markBg={markBg}
+          letters={KIT_VERSION === 3 ? "Sx" : "S"}
+        />
+      ) : (
+        <Combo kit={kit} size={size * 0.7} mono={!kit.tileColors || mono} colors={mono ? null : kit.tileColors} markBg={markBg} />
+      )}
+    </span>
+  );
+};
+
+export default Wordmark;
