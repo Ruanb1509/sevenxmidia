@@ -53,12 +53,12 @@ export const LogoTile = ({ size = 58 }) => (
  * Versões do catálogo (ficam todas guardadas; ?v=N na URL escolhe):
  *   1 = o símbolo compõe o S (expoente, canto, vazado...)
  *   2 = S à esquerda e símbolo fundidos numa peça só (sobrepostos, três tons)
- *   3 = igual à 2, mas com as letras "Sx" à esquerda
+ *   3 = bloco quadrado em grade: S à esquerda, símbolo sobre o x à direita
  */
 export const KIT_VERSIONS = [
   [1, "Símbolo compondo o S"],
   [2, "S e símbolo fundidos numa peça só"],
-  [3, "Sx e símbolo fundidos numa peça só"],
+  [3, "Bloco em grade: S + símbolo sobre o x"],
 ];
 export const KIT_VERSION = (() => {
   const v = Number(new URLSearchParams(window.location.search).get("v"));
@@ -187,18 +187,18 @@ const Combo = ({ kit, size, mono, colors, markBg }) => {
  *  - o S usa a mesma cor — ou o mesmo degradê, contínuo — do símbolo
  *  - o símbolo entra por cima da ponta direita do S, num tom mais leve
  *  - onde os dois se cruzam aparece um terceiro tom, como tinta sobreposta
- * size = altura em px. A largura é 1,5× a altura.
+ * size = lado do quadrado em px (o logo é sempre 1:1).
  */
-// geometria por quantidade de letras: fim do texto, início do símbolo, viewBox
+// Tudo cabe num QUADRADO 48×48 (o logo é sempre 1:1).
+// fs: tamanho da letra · end: onde o texto termina · base: linha de base
+// sc/tx/ty: escala e posição do símbolo, que entra por cima da última letra
 const FUSED_GEO = {
-  S: { end: 30, sx: 13, x0: -8, w: 72 },
-  // "Sx" inteiro e legível; o símbolo (mesmo tamanho da versão com S) cobre só a ponta do x
-  Sx: { end: 50, sx: 33, x0: -22, w: 106 },
+  S: { fs: 42, end: 27, base: 39, track: 0, sc: 0.83, tx: 13, ty: 4.1 },
 };
 const WHITE_MASK = { a: "#fff", b: "#fff", c: "#fff", ob: 1, oc: 1, bg: "#000" };
 
-const Fused = ({ kit, size, mono, colors, markBg, letters = "S" }) => {
-  const G = FUSED_GEO[letters];
+const Fused = ({ kit, size, mono, colors, markBg }) => {
+  const G = FUSED_GEO.S;
   const id = React.useId().replace(/:/g, "");
   const spec = kit.s2;
   const src = mono ? null : colors || kit.colors;
@@ -211,48 +211,155 @@ const Fused = ({ kit, size, mono, colors, markBg, letters = "S" }) => {
   // cor sólida para o tom do cruzamento (degradê/variável não serve de tinta)
   const cross = typeof markBg === "string" && !markBg.includes("gradient") ? markBg : "#000";
 
-  const SX = G.sx; // o símbolo cobre ~11 unidades da ponta da última letra
+  const place = `translate(${G.tx} ${G.ty}) scale(${G.sc})`;
   const text = {
     x: G.end,
-    y: 42,
+    y: G.base,
     textAnchor: "end",
     fontFamily: spec.f,
     fontWeight: spec.w,
     fontStyle: spec.i ? "italic" : "normal",
-    fontSize: 50 * (spec.k || 1) * (G.scale || 1),
-    letterSpacing: G.track || 0,
+    fontSize: G.fs * (spec.k || 1),
+    letterSpacing: G.track,
     style: spec.st,
   };
 
   return (
     <svg
-      viewBox={`${G.x0} 0 ${G.w} 48`}
-      style={{ display: "block", height: size, width: (size * G.w) / 48, overflow: "visible", flexShrink: 0 }}
+      viewBox="0 0 48 48"
+      style={{ display: "block", height: size, width: size, overflow: "visible", flexShrink: 0 }}
       aria-hidden="true"
     >
       <defs>
         {grad && (
-          <linearGradient id={`g${id}`} gradientUnits="userSpaceOnUse" x1={G.x0 + 4} y1="0" x2={G.x0 + G.w - 8} y2="48">
+          <linearGradient id={`g${id}`} gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="48" y2="40">
             <stop offset="0" stopColor={kit.grad[0]} />
             <stop offset="1" stopColor={kit.grad[1]} />
           </linearGradient>
         )}
-        <mask id={`m${id}`} maskUnits="userSpaceOnUse" x={G.x0} y="0" width={G.w} height="48">
-          <g transform={`translate(${SX} 0)`}>{kit.mark(WHITE_MASK)}</g>
+        <mask id={`m${id}`} maskUnits="userSpaceOnUse" x="-8" y="-8" width="64" height="64">
+          <g transform={place}>{kit.mark(WHITE_MASK)}</g>
         </mask>
       </defs>
       {/* 1. o S, cheio */}
       <text {...text} fill={ink}>
-        {letters}
+        S
       </text>
       {/* 2. o símbolo por cima, num tom mais leve */}
-      <g transform={`translate(${SX} 0)`} opacity="0.62">
+      <g transform={place} opacity="0.62">
         {kit.mark(p)}
       </g>
       {/* 3. o cruzamento: a parte do S coberta pelo símbolo ganha um terceiro tom */}
       <text {...text} fill={cross} opacity="0.2" mask={`url(#m${id})`}>
-        {letters}
+        S
       </text>
+    </svg>
+  );
+};
+
+// ── Versão 3: bloco construído (S + símbolo sobre o x) ─────────────
+// Mede a TINTA real das letras (não a caixa da fonte), para alinhar as
+// bordas com precisão em qualquer fonte.
+const INK_FALLBACK = {
+  S: { l: -0.04, r: 0.62, a: 0.72, d: 0.01 },
+  x: { l: -0.01, r: 0.53, a: 0.52, d: 0 },
+};
+const useInk = (spec) => {
+  const [ink, setInk] = React.useState(INK_FALLBACK);
+  React.useEffect(() => {
+    let live = true;
+    const font = `${spec.i ? "italic " : ""}${spec.w} 200px ${spec.f}`;
+    const measure = () => {
+      const c = document.createElement("canvas").getContext("2d");
+      c.font = font;
+      if (spec.st && spec.st.fontStretch && "fontStretch" in c) c.fontStretch = "expanded";
+      const m = (ch) => {
+        const t = c.measureText(ch);
+        return {
+          l: t.actualBoundingBoxLeft / 200,
+          r: t.actualBoundingBoxRight / 200,
+          a: t.actualBoundingBoxAscent / 200,
+          d: t.actualBoundingBoxDescent / 200,
+        };
+      };
+      if (live) setInk({ S: m("S"), x: m("x") });
+    };
+    if (document.fonts && document.fonts.load) document.fonts.load(font, "Sx").then(measure, measure);
+    else measure();
+    return () => {
+      live = false;
+    };
+  }, [spec]);
+  return ink;
+};
+
+/**
+ * Bloco quadrado construído em grade:
+ *   ┌────┬─────┐   S ocupa a altura toda, à esquerda;
+ *   │    │ sím │   à direita, o símbolo fica sobre o x.
+ *   │ S  ├─────┤   Topo do símbolo = topo do S, pé do x = pé do S,
+ *   │    │  x  │   e o mesmo respiro (GAP) separa as três peças.
+ *   └────┴─────┘
+ * Uma cor só (ou um degradê contínuo); o x fica um tom abaixo, para a
+ * leitura ser S → símbolo → x.
+ */
+const Block = ({ kit, size, mono, colors, markBg }) => {
+  const id = React.useId().replace(/:/g, "");
+  const spec = kit.s2;
+  const ink = useInk(spec);
+  const src = mono ? null : colors || kit.colors;
+  const grad = !mono && !colors && kit.grad;
+
+  let pal = MONO;
+  if (src) pal = { a: fgOr(src.a), b: fgOr(src.b || src.a), c: fgOr(src.c || src.b || src.a), ob: 1, oc: 1 };
+  const fill = grad ? `url(#g${id})` : pal.a;
+  const p = { ...pal, a: fill, bg: markBg };
+
+  // grade
+  const H = 30; // altura do bloco
+  const GAP = 2.4; // respiro único entre as peças
+  const SYM = 15.4; // lado do símbolo
+  const hx = H - GAP - SYM; // altura do x
+  const { S, x } = ink;
+  const fS = H / (S.a + S.d);
+  const wS = (S.l + S.r) * fS;
+  const fx = hx / (x.a + x.d);
+  const wx = (x.l + x.r) * fx;
+  const col = Math.max(SYM, wx);
+  const total = wS + GAP + col;
+  const k = Math.min(1, 38 / total); // nunca passa da área segura do quadrado
+  const X0 = -total / 2;
+  const Y0 = -H / 2;
+  const colLeft = X0 + wS + GAP;
+  const sc = SYM / 36; // o desenho do símbolo ocupa 36 de 48 unidades
+
+  const common = {
+    fontFamily: spec.f,
+    fontWeight: spec.w,
+    fontStyle: spec.i ? "italic" : "normal",
+    style: spec.st,
+    fill,
+  };
+
+  return (
+    <svg viewBox="0 0 48 48" style={{ display: "block", width: size, height: size, overflow: "visible", flexShrink: 0 }} aria-hidden="true">
+      {grad && (
+        <defs>
+          <linearGradient id={`g${id}`} gradientUnits="userSpaceOnUse" x1={X0} y1={Y0} x2={-X0} y2={-Y0}>
+            <stop offset="0" stopColor={kit.grad[0]} />
+            <stop offset="1" stopColor={kit.grad[1]} />
+          </linearGradient>
+        </defs>
+      )}
+      <g transform={`translate(24 24) scale(${k})`}>
+        <text {...common} x={X0 + S.l * fS} y={Y0 + S.a * fS} fontSize={fS}>
+          S
+        </text>
+        <g transform={`translate(${colLeft + (col - SYM) / 2 - 6 * sc} ${Y0 - 6 * sc}) scale(${sc})`}>{kit.mark(p)}</g>
+        <text {...common} x={colLeft + (col - wx) / 2 + x.l * fx} y={Y0 + H - x.d * fx} fontSize={fx} opacity="0.62">
+          x
+        </text>
+      </g>
     </svg>
   );
 };
@@ -272,7 +379,11 @@ export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg
         {variant === "symbol" ? (
           <SymbolSvg kit={kit} mono={mono} markBg={markBg} style={{ width: size, height: size }} />
         ) : KIT_VERSION >= 2 ? (
-          <Fused kit={kit} size={size * 0.72} mono={mono} markBg={markBg} letters={KIT_VERSION === 3 ? "Sx" : "S"} />
+          KIT_VERSION === 3 ? (
+            <Block kit={kit} size={size} mono={mono} markBg={markBg} />
+          ) : (
+            <Fused kit={kit} size={size} mono={mono} markBg={markBg} />
+          )
         ) : (
           <Combo kit={kit} size={size} mono={mono} markBg={markBg} />
         )}
@@ -305,15 +416,10 @@ export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg
         color: on,
       }}
     >
-      {KIT_VERSION >= 2 ? (
-        <Fused
-          kit={kit}
-          size={size * (KIT_VERSION === 3 ? 0.4 : 0.48)}
-          mono={!kit.tileColors || mono}
-          colors={mono ? null : kit.tileColors}
-          markBg={markBg}
-          letters={KIT_VERSION === 3 ? "Sx" : "S"}
-        />
+      {KIT_VERSION === 3 ? (
+        <Block kit={kit} size={size * 0.92} mono={!kit.tileColors || mono} colors={mono ? null : kit.tileColors} markBg={markBg} />
+      ) : KIT_VERSION === 2 ? (
+        <Fused kit={kit} size={size * 0.76} mono={!kit.tileColors || mono} colors={mono ? null : kit.tileColors} markBg={markBg} />
       ) : (
         <Combo kit={kit} size={size * 0.7} mono={!kit.tileColors || mono} colors={mono ? null : kit.tileColors} markBg={markBg} />
       )}

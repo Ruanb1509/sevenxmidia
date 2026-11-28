@@ -12,7 +12,7 @@ const WHITE = "#fafafa";
 const Swatch = ({ bg, children, label }) => (
   <div className="flex flex-col items-center gap-2">
     <div
-      className="flex h-[128px] min-w-[128px] items-center justify-center rounded-2xl px-5"
+      className="flex h-[128px] w-[128px] items-center justify-center rounded-2xl"
       style={{ background: bg, border: "1px solid rgba(128,128,128,0.25)" }}
     >
       {children}
