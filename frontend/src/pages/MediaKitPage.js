@@ -5,6 +5,7 @@ import { V12 } from "../components/landing/LogoV12";
 import { V13, Finished13 } from "../components/landing/LogoV13";
 import { V14, Finished14 } from "../components/landing/LogoV14";
 import { V15 } from "../components/landing/LogoV15";
+import { V16, Finished16 } from "../components/landing/LogoV16";
 import ACCENT from "../components/landing/mediakit.json";
 
 /**
@@ -150,7 +151,8 @@ const BannerV2 = ({ id }) => {
  * logo (o cinza), gigante, entrando aos poucos e cortada na borda.
  */
 // clear = sem fundo (PNG transparente): saem o preto, as luzes e o grão do fundo; ink = cor das peças
-const BannerPB = ({ id, clear = false, ink = "#fff" }) => {
+// Fin = o logo a desenhar; dot = cor do ponto da marca (o logo final usa o vermelho dos pontinhos)
+const BannerPB = ({ id, clear = false, ink = "#fff", Fin = Finished14, dot }) => {
   const kit = { id };
   const fade = "linear-gradient(90deg, rgba(0,0,0,0) 14%, rgba(0,0,0,0.05) 22%, rgba(0,0,0,0.2) 31%, rgba(0,0,0,0.58) 45%, #000 63%)";
   return (
@@ -166,15 +168,15 @@ const BannerPB = ({ id, clear = false, ink = "#fff" }) => {
         />
       )}
       <div style={{ position: "absolute", left: 640, top: -390, width: 1300, height: 1300, WebkitMaskImage: fade, maskImage: fade }}>
-        <Finished14 kit={kit} size={1300} only="color" cO={0.78} />
+        <Fin kit={kit} size={1300} only="color" cO={0.78} />
       </div>
       <div style={{ position: "absolute", left: 92, top: 30 }}>
-        <Finished14 kit={kit} size={440} />
+        <Fin kit={kit} size={440} />
       </div>
       <div style={{ position: "absolute", left: 590, top: 0, height: 500, display: "flex", alignItems: "center" }}>
         <span style={{ display: "inline-flex", alignItems: "baseline", fontFamily: "'Doto', monospace", fontWeight: 900, fontSize: 100, lineHeight: 1, letterSpacing: "-0.02em" }}>
           SEVENX
-          <span style={{ display: "inline-block", width: "0.16em", height: "0.16em", borderRadius: "50%", background: ink, marginLeft: "0.06em" }} />
+          <span style={{ display: "inline-block", width: "0.16em", height: "0.16em", borderRadius: "50%", background: dot || ink, marginLeft: "0.06em" }} />
         </span>
       </div>
       {!clear && (
@@ -282,7 +284,7 @@ const tabSrc = (it, on) => `${dir(it.v)}/png/tab-${nn(it.id)}-${on}.png`;
 // o logo adequado ao site (preto e branco): recortes do site de verdade (menu, título e quadradinho) e ícone de guia
 const OnSite = ({ it }) => (
   <div className="mt-4 rounded-xl p-3" style={{ border: line }}>
-    <Label>No site, em tamanho real · menu, título e o logo no meio do gráfico, agora sem o quadradinho de fundo</Label>
+    <Label>No site, em tamanho real · menu, título e o logo no meio do gráfico, sem o quadradinho de fundo</Label>
     <div className="mt-2 flex flex-wrap items-start gap-2">
       <div className="flex flex-col gap-2">
         {["dark", "light"].map((on) => (
@@ -309,7 +311,7 @@ const OnSite = ({ it }) => (
 );
 
 // kit sem fundo (PNG transparente): por enquanto, só da versão que o dono pediu
-const CLEAR_KIT = new Set(["14-1"]);
+const CLEAR_KIT = new Set(["14-1", "16-1"]);
 const clearSrc = (it, what, on) => `${dir(it.v)}/kit/t/${what}-${nn(it.id)}-${on}.png`;
 const CHECK = {
   dark: "repeating-conic-gradient(#262626 0% 25%, #161616 0% 50%) 50% / 22px 22px",
@@ -339,6 +341,9 @@ const ClearKit = ({ it }) => (
     </div>
   </div>
 );
+
+// O LOGO: a versão do pódio com os pontinhos da fonte em vermelho (leva 16)
+const WIN = { key: "16-1", v: 16, id: 1, label: "O logo", name: V16[0].name, sub: V16[0].idea };
 
 // a versão 1 com elementos da fonte do site (leva 15): as opções, sem fundo
 const FONT = V15.map((s, i) => ({ key: `15-${i + 1}`, v: 15, id: i + 1, label: `Opção ${i + 1}`, name: s.name, sub: s.idea }));
@@ -523,11 +528,14 @@ const MediaKitPage = () => {
           <span className="mr-2 text-sm font-semibold text-white" data-testid="contagem">
             Pódio: {done} de 3 definidos
           </span>
-          <a href="#fonte" className={`${pill} ${off}`}>
-            Logo com a fonte do site
+          <a href="#logo" className={`${pill} bg-white font-semibold text-black`}>
+            O logo
           </a>
           <a href="#selecionadas" className={`${pill} ${off}`}>
             As {PICKS.length} selecionadas
+          </a>
+          <a href="#fonte" className={`${pill} ${off}`}>
+            As 3 opções em cinza
           </a>
           <a href="#antes" className={`${pill} ${off}`}>
             As 40 de antes
@@ -544,23 +552,27 @@ const MediaKitPage = () => {
           SevenX — mediakit
         </h1>
         <p className="mt-3 max-w-3xl text-neutral-400">
-          As {PICKS.length} versões que você selecionou, padronizadas em preto e branco: logo, banner e site. Em cada uma: banner 1500 × 500 com o logo
-          de perfil por cima, logo 500 × 500 no fundo preto e no fundo branco, e a homepage do site. Marque 1º, 2º e 3º para montar o pódio final.
+          Só a versão que você colocou no pódio, com os pontinhos da fonte do site em vermelho. É o logo que o site usa agora. O resto continua
+          guardado mais abaixo, recolhido.
         </p>
 
-        <section id="fonte" className="pt-8" style={{ scrollMarginTop: 80 }}>
+        <section id="logo" className="pt-8" style={{ scrollMarginTop: 80 }}>
           <h2 className="mb-1 text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-            A versão 1 com elementos da fonte do site <span className="font-mono text-sm font-normal text-neutral-500">{FONT.length} opções</span>
+            O logo
           </h2>
           <p className="mb-4 max-w-3xl text-sm text-neutral-400">
-            Os quadradinhos da fonte do site entram no logo de três jeitos, em preto e branco. Os arquivos são PNG sem fundo. No site, o logo no meio do
-            gráfico também fica sem o quadradinho de fundo.
+            As letras em preto e branco e, no lugar da sombra em losangos, os quadradinhos da fonte do site em vermelho. Abaixo: banner, logo 500 × 500,
+            os mesmos arquivos sem fundo e o logo no site de verdade.
           </p>
-          <div className="flex flex-col gap-4">
-            {FONT.map((it) => (
-              <FontCard key={it.key} it={it} />
-            ))}
-          </div>
+          <article className="rounded-2xl bg-neutral-950 p-4" style={{ border: "2px solid #ffffff" }}>
+            <h3 className="mb-4 text-base font-semibold text-neutral-100">
+              <Tag>{WIN.label}</Tag>
+              {WIN.name}
+            </h3>
+            <Kit it={WIN} wide />
+            <ClearKit it={WIN} />
+            <OnSite it={WIN} />
+          </article>
         </section>
 
         <section className="pt-10">
@@ -573,11 +585,11 @@ const MediaKitPage = () => {
           </pre>
         </section>
 
-        <section id="selecionadas" className="pt-10" style={{ scrollMarginTop: 80 }}>
-          <h2 className="mb-1 text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-            As selecionadas, em preto e branco <span className="font-mono text-sm font-normal text-neutral-500">{PICKS.length}</span>
-          </h2>
-          <p className="mb-4 max-w-3xl text-sm text-neutral-400">
+        <details id="selecionadas" className="pt-12" style={{ scrollMarginTop: 80 }}>
+          <summary className="cursor-pointer text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
+            As {PICKS.length} selecionadas, em preto e branco <span className="font-mono text-sm font-normal text-neutral-500">guardadas · clique para abrir</span>
+          </summary>
+          <p className="mb-4 mt-2 max-w-3xl text-sm text-neutral-400">
             Tudo em preto e branco: letras e contorno em branco (ou preto, no fundo branco) e a sombra ou o preenchimento em cinza. Nenhum desenho
             mudou.
           </p>
@@ -586,7 +598,21 @@ const MediaKitPage = () => {
               <Pick key={it.key} it={it} pod={pod} place={place} />
             ))}
           </div>
-        </section>
+        </details>
+
+        <details id="fonte" className="pt-12" style={{ scrollMarginTop: 80 }}>
+          <summary className="cursor-pointer text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
+            As 3 opções de antes, com os quadradinhos em cinza <span className="font-mono text-sm font-normal text-neutral-500">guardadas · clique para abrir</span>
+          </summary>
+          <p className="mb-4 mt-2 max-w-3xl text-sm text-neutral-400">
+            Feitas a partir da mesma versão do pódio, antes de os pontinhos passarem para o vermelho. O logo de cima é a opção 1 em vermelho.
+          </p>
+          <div className="flex flex-col gap-4">
+            {FONT.map((it) => (
+              <FontCard key={it.key} it={it} />
+            ))}
+          </div>
+        </details>
 
         <details id="rosa" className="pt-12" style={{ scrollMarginTop: 80 }}>
           <summary className="cursor-pointer text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
@@ -647,12 +673,13 @@ const MediaKitPage = () => {
 // ?banner=V-N: só o banner, para gerar o arquivo
 const BannerOnly = () => {
   const it = BY_KEY[RENDER];
-  const m = /^(13|14)-(\d+)$/.exec(RENDER || "");
-  const One = m && m[1] === "14" ? BannerPB : BannerV2;
+  const m = /^(13|14|16)-(\d+)$/.exec(RENDER || "");
+  const One = m && m[1] === "13" ? BannerV2 : BannerPB;
+  const extra = m && m[1] === "16" ? { Fin: Finished16, dot: "#FF3029" } : {};
   return (
     <>
       <style>{`html, body, #root, .App { margin: 0; background: ${CLEAR ? "transparent" : "#050505"} !important; overflow: hidden; }`}</style>
-      {m ? <One id={Number(m[2])} clear={CLEAR} ink={INK} /> : it ? <Banner it={it} /> : null}
+      {m ? <One id={Number(m[2])} clear={CLEAR} ink={INK} {...extra} /> : it ? <Banner it={it} /> : null}
     </>
   );
 };

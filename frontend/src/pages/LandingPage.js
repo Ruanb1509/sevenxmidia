@@ -228,16 +228,17 @@ const CodeWindow = () => {
 const LandingPage = () => {
   const [loading, setLoading] = useState(null);
   const [active, setActive] = useState(0);
-  // Só existe kit quando a URL traz ?kit=N (catálogo); senão, visual padrão
+  // O logo do site (o do pódio) ou, com ?kit=N, outro do catálogo. ?kit=0: sem logo (marca provisória)
   const [kit] = useState(getActiveKit);
   // Levas 8 e 9: o logo escolhido vira o ícone da guia do navegador enquanto a home está aberta
   useEffect(() => {
     const link = document.querySelector('link[rel="icon"]');
-    if (!kit || KIT_VERSION < 8 || !link) return undefined;
+    const ver = kit ? kit.v || KIT_VERSION : KIT_VERSION;
+    if (!kit || ver < 8 || !link) return undefined;
     const prev = { href: link.getAttribute("href"), type: link.getAttribute("type") };
     const dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     link.setAttribute("type", "image/png");
-    link.setAttribute("href", tabSrc(kit, dark ? "dark" : "light", KIT_VERSION));
+    link.setAttribute("href", tabSrc(kit, dark ? "dark" : "light", ver));
     return () => {
       link.setAttribute("href", prev.href);
       if (prev.type) link.setAttribute("type", prev.type);

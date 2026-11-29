@@ -82,24 +82,34 @@ const flat = (el, o) => ({ fg: true, flat: true, relief: "none", o, el });
 // versão de site: tudo chapado; o que era a tinta de cor vira o cinza
 const mono = (d) => ({ ...d, layers: d.layers.map((ly) => flat(ly.el, ly.fg ? undefined : GREY_SITE)) });
 
-/** Letras como são + sombra longa em quadradinhos da fonte, que encolhem ao se afastar da letra. */
 const LONG = 7.2;
-const squareShadow = (withDot) => {
-  const inside = (x, y, g) => inS(x, y, g) || inX(x, y, XC, g) || (withDot && inDot(x, y, g));
-  const right = withDot ? DOT_X + DOT : XC + HR;
+/** O ponto está dentro das letras da versão 1 (com ou sem o ponto final)? g = folga em volta. */
+const lettersInside = (withDot) => (x, y, g) => inS(x, y, g) || inX(x, y, XC, g) || (withDot && inDot(x, y, g));
+/**
+ * Os quadradinhos da sombra longa: os pontos da grade que a letra alcança quando é arrastada
+ * na diagonal, fora da letra e da folga em volta dela. Cada um sai como [x, y, tamanho de 0 a 1]:
+ * cheio perto da letra (até full) e encolhendo até min no fim (long). Não sobra quadradinho solto.
+ */
+const shadowCells = (inside, right, { pitch = P, long = LONG, gap = 0.95, full = 2.6, min = 0.36 } = {}) => {
   const all = [];
-  for (let y = P; y <= H + LONG; y += P) {
-    for (let x = P; x <= right + LONG; x += P) {
-      if (inside(x, y, 0.95)) continue; // dentro da letra, ou na folga em volta dela
+  for (let y = pitch; y <= H + long; y += pitch) {
+    for (let x = pitch; x <= right + long; x += pitch) {
+      if (inside(x, y, gap)) continue; // dentro da letra, ou na folga em volta dela
       let k = null;
-      for (let q = 0.2; q <= LONG + 1e-6 && k === null; q += 0.2) if (inside(x - q, y - q, 0)) k = q;
-      if (k !== null) all.push([x, y, k <= 2.6 ? 1 : Math.max(0.36, 1 - 0.64 * ((k - 2.6) / (LONG - 2.6)))]);
+      for (let q = 0.2; q <= long + 1e-6 && k === null; q += 0.2) if (inside(x - q, y - q, 0)) k = q;
+      if (k !== null) all.push([x, y, k <= full ? 1 : Math.max(min, 1 - (1 - min) * ((k - full) / (long - full)))]);
     }
   }
-  // sem quadradinho solto: fica só o que tem vizinho ao lado, em cima ou embaixo
-  const has = new Set(all.map(([x, y]) => `${x}_${y}`));
-  const cells = all.filter(([x, y]) => [[P, 0], [-P, 0], [0, P], [0, -P]].some(([dx, dy]) => has.has(`${x + dx}_${y + dy}`)));
-  const w =Math.max(right, ...cells.map(([x, , f]) => x + (SQ * f) / 2)) + 0.1;
+  const key = (x, y) => `${Math.round(x * 100)}_${Math.round(y * 100)}`;
+  const has = new Set(all.map(([x, y]) => key(x, y)));
+  return all.filter(([x, y]) => [[pitch, 0], [-pitch, 0], [0, pitch], [0, -pitch]].some(([dx, dy]) => has.has(key(x + dx, y + dy))));
+};
+
+/** Letras como são + sombra longa em quadradinhos da fonte, que encolhem ao se afastar da letra. */
+const squareShadow = (withDot) => {
+  const right = withDot ? DOT_X + DOT : XC + HR;
+  const cells = shadowCells(lettersInside(withDot), right);
+  const w = Math.max(right, ...cells.map(([x, , f]) => x + (SQ * f) / 2)) + 0.1;
   const h = Math.max(H, ...cells.map(([, y, f]) => y + (SQ * f) / 2)) + 0.1;
   const site = longShadow(() => ({ el: letters(withDot), w: right }), { c: ["#ffffff"], mode: "solid", len: 5.5 });
   return (a) =>
@@ -176,5 +186,8 @@ export const v15Source = () => KITS[6];
 
 /** O logo da leva 15. */
 export const Finished15 = ({ kit, size, ...rest }) => <Finish11 specs={V15} kit={kit} size={size} {...rest} />;
+
+// peças reaproveitadas pela leva 16 (o logo final)
+export { letters, lettersInside, shadowCells, XC, HR };
 
 export default Finished15;

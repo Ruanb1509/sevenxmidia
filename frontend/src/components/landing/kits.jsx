@@ -589,9 +589,17 @@ export const KITS = [
   },
 ].map((k, i) => ({ ...k, s: S_SPEC[i], s2: S2_SPEC[i], v4: V4[i], id: i + 1, group: i < 10 ? "mono" : i < 20 ? "color" : "theme" }));
 
-/** Kit pedido na URL (?kit=N, de 1 a 30). Sem parâmetro: null (visual padrão). */
+/**
+ * O LOGO DO SITE: a versão que o dono colocou no pódio (a selecionada 1), com os pontinhos
+ * da fonte do site em vermelho. É a leva 16, nº 1. A home usa este logo quando a URL não
+ * pede outro. ?kit=0 mostra a marca provisória antiga (SEVENX. em quadradinhos).
+ */
+export const SITE_LOGO = { v: 16, kit: 1 };
+
+/** Kit pedido na URL (?kit=N). Sem parâmetro: o logo do site. Com ?kit=0: null (marca provisória). */
 export const getActiveKit = () => {
   const q = new URLSearchParams(window.location.search);
+  if (!q.has("kit")) return { ...KITS[SITE_LOGO.kit - 1], id: SITE_LOGO.kit, v: SITE_LOGO.v };
   const n = Number(q.get("kit"));
   if (n >= 1 && n <= KITS.length) return KITS[n - 1];
   // as levas 9.5 e 10 têm mais logos que kits: o item só carrega o número (cores e paleta vêm do desenho)

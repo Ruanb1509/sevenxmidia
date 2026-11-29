@@ -14,9 +14,10 @@ import { V12, V12_CONFIGS, V12_ITEMS } from "../components/landing/LogoV12";
 import { V13, V13_CONFIGS, V13_ITEMS } from "../components/landing/LogoV13";
 import { V14, V14_CONFIGS, V14_ITEMS } from "../components/landing/LogoV14";
 import { V15, V15_CONFIGS, V15_ITEMS } from "../components/landing/LogoV15";
+import { V16, V16_CONFIGS, V16_ITEMS } from "../components/landing/LogoV16";
 
 /**
- * Rota /levas: as levas 6 a 15 do catálogo de logos numa página só,
+ * Rota /levas: as levas 6 a 16 do catálogo de logos numa página só,
  * sem trocar de versão. Página de trabalho, fora do site público.
  */
 const BLACK = "#050505";
@@ -183,6 +184,17 @@ const LEVAS = [
     png: true,
     min: 470,
   },
+  {
+    v: 16,
+    title: "Leva 16",
+    sub: "O logo: a versão que foi para o pódio (a selecionada 1), com os pontinhos da fonte do site em vermelho no lugar da sombra em losangos. É o logo que o site usa.",
+    name: (kit) => V16[kit.id - 1].name,
+    groups: V16_CONFIGS,
+    groupOf: (kit) => V16[kit.id - 1].cfg,
+    items: V16_ITEMS,
+    png: true,
+    min: 470,
+  },
 ];
 
 // a página mostra só da leva 6 em diante; as anteriores continuam salvas no catálogo (/kits)
@@ -294,10 +306,10 @@ const LevasPage = () => (
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1560px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-        SevenX — levas 6 a 15
+        SevenX — levas 6 a 16
       </h1>
       <p className="mt-3 max-w-3xl text-neutral-400">
-        Da leva 6 em diante, numa página só, cada logo no preto e no branco. Nas levas 8 a 15 eles são PNGs com
+        Da leva 6 em diante, numa página só, cada logo no preto e no branco. Nas levas 8 a 16 eles são PNGs com
         acabamento e aparecem também como ícone de guia do navegador. As levas 0 a 5 continuam salvas no catálogo
         completo. Clique em qualquer logo para abrir a home com ele.
       </p>
