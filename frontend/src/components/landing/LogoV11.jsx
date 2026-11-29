@@ -198,8 +198,8 @@ export const Finish11 = ({ specs, kit, size, only, fgO = 1, cO = 1 }) => {
         </filter>
       </defs>
       <g transform={fit}>
-        {layers.map((ly, i) => (only === "color" && ly.fg ? null : (
-          <g key={i} filter={ly.relief === "none" ? undefined : u({ puff: "pf", polish: "pl", mild: "pm" }[ly.relief] || "bv")} opacity={(ly.o || 1) * (ly.fg ? fgO : cO)}>
+        {layers.map((ly, i) => (only === "color" && ly.fg && !ly.tone ? null : (
+          <g key={i} filter={ly.relief === "none" ? undefined : u({ puff: "pf", polish: "pl", mild: "pm" }[ly.relief] || "bv")} opacity={(ly.o || 1) * (ly.fg && !ly.tone ? fgO : cO)}>
             <g mask={u(`m${i}`)}>
               {ly.raw || <rect {...box} fill={ly.fg ? "currentColor" : u(`g${i}`)} />}
               {!ly.flat && <rect {...box} fill={u("sh")} />}

@@ -12,9 +12,10 @@ import { V10, V10_CONFIGS, V10_ITEMS } from "../components/landing/LogoV10";
 import { V11, V11_CONFIGS } from "../components/landing/LogoV11";
 import { V12, V12_CONFIGS, V12_ITEMS } from "../components/landing/LogoV12";
 import { V13, V13_CONFIGS, V13_ITEMS } from "../components/landing/LogoV13";
+import { V14, V14_CONFIGS, V14_ITEMS } from "../components/landing/LogoV14";
 
 /**
- * Rota /levas: as levas 6 a 13 do catálogo de logos numa página só,
+ * Rota /levas: as levas 6 a 14 do catálogo de logos numa página só,
  * sem trocar de versão. Página de trabalho, fora do site público.
  */
 const BLACK = "#050505";
@@ -159,6 +160,17 @@ const LEVAS = [
     png: true,
     min: 470,
   },
+  {
+    v: 14,
+    title: "Leva 14",
+    sub: "As mesmas cinco selecionadas, padronizadas em preto e branco (o padrão para logo, banner e site). A tinta de cor virou um cinza; nenhum desenho mudou.",
+    name: (kit) => V14[kit.id - 1].name,
+    groups: V14_CONFIGS,
+    groupOf: (kit) => V14[kit.id - 1].cfg,
+    items: V14_ITEMS,
+    png: true,
+    min: 470,
+  },
 ];
 
 // a página mostra só da leva 6 em diante; as anteriores continuam salvas no catálogo (/kits)
@@ -270,10 +282,10 @@ const LevasPage = () => (
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1560px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-        SevenX — levas 6 a 13
+        SevenX — levas 6 a 14
       </h1>
       <p className="mt-3 max-w-3xl text-neutral-400">
-        Da leva 6 em diante, numa página só, cada logo no preto e no branco. Nas levas 8 a 13 eles são PNGs com
+        Da leva 6 em diante, numa página só, cada logo no preto e no branco. Nas levas 8 a 14 eles são PNGs com
         acabamento e aparecem também como ícone de guia do navegador. As levas 0 a 5 continuam salvas no catálogo
         completo. Clique em qualquer logo para abrir a home com ele.
       </p>

@@ -3,13 +3,15 @@ import { pngSrc } from "../components/landing/LogoV8";
 import { V11, SELECAO } from "../components/landing/LogoV11";
 import { V12 } from "../components/landing/LogoV12";
 import { V13, Finished13 } from "../components/landing/LogoV13";
+import { V14, Finished14 } from "../components/landing/LogoV14";
 import ACCENT from "../components/landing/mediakit.json";
 
 /**
  * Rota /mediakit.
  *
- * Em cima: as versões SELECIONADAS pelo dono, já com a cor padronizada no
- * vermelho/rosa (leva 13) e com o banner novo, e os botões do pódio final (1º, 2º, 3º).
+ * Em cima: as versões SELECIONADAS pelo dono, padronizadas em PRETO E BRANCO (leva 14:
+ * logo, banner e site), e os botões do pódio final (1º, 2º, 3º). As mesmas cinco em
+ * vermelho/rosa (leva 13) ficam guardadas, recolhidas.
  * Embaixo, recolhidas: as 40 versões de antes (10 finais + 30 da leva 11), com os
  * botões de seleção, para marcar mais alguma se for o caso.
  *
@@ -54,12 +56,14 @@ const GROUPS = [
   ["leva11", "Leva 11"],
 ];
 
-// as selecionadas, com a cor padronizada (leva 13)
-const PICKS = V13.map((s, i) => {
-  const was = BY_KEY[`${s.was[0]}-${s.was[1]}`];
-  return { key: `13-${i + 1}`, v: 13, id: i + 1, label: `Selecionada ${i + 1}`, name: s.name, sub: `Era: ${was.label}. ${s.idea}`, was };
+// as selecionadas, padronizadas em preto e branco (leva 14)
+const PICKS = V14.map((s, i) => {
+  const was = BY_KEY[`${V13[i].was[0]}-${V13[i].was[1]}`];
+  return { key: `14-${i + 1}`, v: 14, id: i + 1, label: `Selecionada ${i + 1}`, name: s.name, sub: `Era: ${was.label}. ${s.idea}`, was };
 });
 const PICK_BY_KEY = Object.fromEntries(PICKS.map((it) => [it.key, it]));
+// as mesmas cinco como estavam antes, em vermelho/rosa (leva 13)
+const ROSE = V13.map((s, i) => ({ key: `13-${i + 1}`, v: 13, id: i + 1, label: `Selecionada ${i + 1}`, name: s.name }));
 
 /** O banner antigo (das 40 de antes), em 1500 × 500. */
 const Banner = ({ it }) => {
@@ -138,6 +142,48 @@ const BannerV2 = ({ id }) => {
   );
 };
 
+/**
+ * O banner em PRETO E BRANCO (leva 14), em 1500 × 500: a mesma composição do banner
+ * anterior, sem cor nenhuma. O logo em preto e branco grande à esquerda, sobre uma luz
+ * branca fraca; a marca do site com o ponto branco; e, à direita, a segunda tinta do
+ * logo (o cinza), gigante, entrando aos poucos e cortada na borda.
+ */
+const BannerPB = ({ id }) => {
+  const kit = { id };
+  const fade = "linear-gradient(90deg, rgba(0,0,0,0) 14%, rgba(0,0,0,0.05) 22%, rgba(0,0,0,0.2) 31%, rgba(0,0,0,0.58) 45%, #000 63%)";
+  return (
+    <div style={{ position: "relative", width: 1500, height: 500, overflow: "hidden", background: "#050505", color: "#fff" }}>
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background:
+            "radial-gradient(640px 430px at 21% 48%, rgba(255,255,255,0.1), rgba(255,255,255,0) 72%), radial-gradient(760px 520px at 100% 100%, rgba(255,255,255,0.09), rgba(255,255,255,0) 70%)",
+        }}
+      />
+      <div style={{ position: "absolute", left: 640, top: -390, width: 1300, height: 1300, WebkitMaskImage: fade, maskImage: fade }}>
+        <Finished14 kit={kit} size={1300} only="color" cO={0.78} />
+      </div>
+      <div style={{ position: "absolute", left: 92, top: 30 }}>
+        <Finished14 kit={kit} size={440} />
+      </div>
+      <div style={{ position: "absolute", left: 590, top: 0, height: 500, display: "flex", alignItems: "center" }}>
+        <span style={{ display: "inline-flex", alignItems: "baseline", fontFamily: "'Doto', monospace", fontWeight: 900, fontSize: 100, lineHeight: 1, letterSpacing: "-0.02em" }}>
+          SEVENX
+          <span style={{ display: "inline-block", width: "0.16em", height: "0.16em", borderRadius: "50%", background: "#ffffff", marginLeft: "0.06em" }} />
+        </span>
+      </div>
+      <svg width="1500" height="500" style={{ position: "absolute", inset: 0, mixBlendMode: "overlay", opacity: 0.5 }} aria-hidden="true">
+        <filter id="bgrain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" />
+          <feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1.4 -0.35" />
+        </filter>
+        <rect width="1500" height="500" filter="url(#bgrain)" />
+      </svg>
+    </div>
+  );
+};
+
 const RENDER = new URLSearchParams(window.location.search).get("banner");
 
 // ── seleção e pódio, guardados no navegador ──
@@ -153,7 +199,7 @@ const read = (k) => {
 // a seleção feita na primeira versão da página continua valendo
 const load = () => {
   const now = read(KEY);
-  return { sel: now.sel || read(OLD).sel || [], pod: now.pod || [null, null, null] };
+  return { sel: now.sel || read(OLD).sel || [], pod: (now.pod || [null, null, null]).map((k) => (k ? k.replace(/^13-/, "14-") : k)) };
 };
 
 const line = "1px solid rgba(128,128,128,0.25)";
@@ -403,9 +449,8 @@ const MediaKitPage = () => {
           SevenX — mediakit
         </h1>
         <p className="mt-3 max-w-3xl text-neutral-400">
-          As {PICKS.length} versões que você selecionou, com a cor padronizada no vermelho/rosa e o banner novo, feito com o próprio logo. Em cada uma:
-          banner 1500 × 500 com o logo de perfil por cima, logo 500 × 500 no preto e no branco, e a homepage do site. Marque 1º, 2º e 3º para montar o
-          pódio final.
+          As {PICKS.length} versões que você selecionou, padronizadas em preto e branco: logo, banner e site. Em cada uma: banner 1500 × 500 com o logo
+          de perfil por cima, logo 500 × 500 no fundo preto e no fundo branco, e a homepage do site. Marque 1º, 2º e 3º para montar o pódio final.
         </p>
 
         <section className="pt-8">
@@ -420,11 +465,11 @@ const MediaKitPage = () => {
 
         <section id="selecionadas" className="pt-10" style={{ scrollMarginTop: 80 }}>
           <h2 className="mb-1 text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-            As selecionadas, com a cor padronizada <span className="font-mono text-sm font-normal text-neutral-500">{PICKS.length}</span>
+            As selecionadas, em preto e branco <span className="font-mono text-sm font-normal text-neutral-500">{PICKS.length}</span>
           </h2>
           <p className="mb-4 max-w-3xl text-sm text-neutral-400">
-            Todas na mesma tinta vermelho/rosa das versões finais. Três já estavam nela; as outras duas (uma ia até o roxo, a outra era azul) foram
-            passadas para a mesma. Nenhum desenho mudou.
+            Tudo em preto e branco: letras e contorno em branco (ou preto, no fundo branco) e a sombra ou o preenchimento em cinza. Nenhum desenho
+            mudou.
           </p>
           <div className="flex flex-col gap-4">
             {PICKS.map((it) => (
@@ -432,6 +477,24 @@ const MediaKitPage = () => {
             ))}
           </div>
         </section>
+
+        <details id="rosa" className="pt-12" style={{ scrollMarginTop: 80 }}>
+          <summary className="cursor-pointer text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
+            As mesmas cinco em vermelho/rosa <span className="font-mono text-sm font-normal text-neutral-500">guardadas · clique para abrir</span>
+          </summary>
+          <p className="mb-4 mt-2 max-w-3xl text-sm text-neutral-400">Como estavam antes de passar para preto e branco: logo e banner em vermelho/rosa.</p>
+          <div className="flex flex-col gap-4">
+            {ROSE.map((it) => (
+              <article key={it.key} className="rounded-2xl bg-neutral-950 p-4" style={{ border: "2px solid #262626" }}>
+                <h3 className="mb-4 text-base font-semibold text-neutral-100">
+                  <Tag>{it.label}</Tag>
+                  {it.name}
+                </h3>
+                <Kit it={it} wide />
+              </article>
+            ))}
+          </div>
+        </details>
 
         <details id="antes" className="pt-12" style={{ scrollMarginTop: 80 }}>
           <summary className="cursor-pointer text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
@@ -474,11 +537,12 @@ const MediaKitPage = () => {
 // ?banner=V-N: só o banner, para gerar o arquivo
 const BannerOnly = () => {
   const it = BY_KEY[RENDER];
-  const m = /^13-(\d+)$/.exec(RENDER || "");
+  const m = /^(13|14)-(\d+)$/.exec(RENDER || "");
+  const One = m && m[1] === "14" ? BannerPB : BannerV2;
   return (
     <>
       <style>{"html, body, #root, .App { margin: 0; background: #050505 !important; overflow: hidden; }"}</style>
-      {m ? <BannerV2 id={Number(m[1])} /> : it ? <Banner it={it} /> : null}
+      {m ? <One id={Number(m[2])} /> : it ? <Banner it={it} /> : null}
     </>
   );
 };
