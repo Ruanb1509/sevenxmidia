@@ -223,10 +223,10 @@ const Crop = ({ src, x, y, w, h }) => (
 );
 const tabSrc = (it, on) => `${dir(it.v)}/png/tab-${nn(it.id)}-${on}.png`;
 
-// o logo adequado ao site: recortes do site de verdade (menu, título e quadradinho) e ícone de guia
+// o logo adequado ao site (preto e branco): recortes do site de verdade (menu, título e quadradinho) e ícone de guia
 const OnSite = ({ it }) => (
   <div className="mt-4 rounded-xl p-3" style={{ border: line }}>
-    <Label>No site, em tamanho real · versão de site do logo (detalhes lisos, contorno mais grosso) e a cor do logo nos detalhes do site</Label>
+    <Label>No site, em tamanho real · o site fica preto e branco e o logo entra em preto e branco (versão de site)</Label>
     <div className="mt-2 flex flex-wrap items-start gap-2">
       <div className="flex flex-col gap-2">
         {["dark", "light"].map((on) => (

@@ -1,4 +1,5 @@
 import React from "react";
+import { KITS } from "./kits";
 import { Finish11, under, longShadow, SILS, stippleFade, texSolid, texFade } from "./LogoV11";
 import { V12 } from "./LogoV12";
 
@@ -17,21 +18,28 @@ export const V13_CONFIGS = [["P", "As selecionadas no mediakit, com a cor padron
 const same = (i, was) => ({ was, name: V12[i].name.replace(" · versão final", ""), idea: "Já estava no vermelho/rosa: é a versão final, sem mudança.", draw: V12[i].draw });
 
 /**
- * VERSÃO DE SITE (?site=1): o mesmo logo adequado ao site. No menu ele tem 40 px de
- * altura e na guia 16 px; nesse tamanho os losangos e o pontilhado viram borrão e o
- * contorno fica fino demais. Então, só na versão de site:
- *   - a sombra longa fica lisa e mais curta
- *   - o preenchimento deslocado fica liso (ou em fade liso, no lugar do pontilhado)
- *   - o contorno engrossa
- * O logo inteiro (o do banner e do 500 × 500) não muda.
+ * VERSÃO DE SITE (?site=1): o logo adequado ao site, que é preto e branco.
+ * No site o logo entra em PRETO E BRANCO, sem a tinta vermelho/rosa: as letras e o
+ * contorno na cor do texto (branco no tema escuro, preto no claro) e a sombra ou o
+ * preenchimento num cinza (a mesma cor do texto, mais fraca). Sem brilho e sem grão,
+ * chapado como o resto do site.
+ * E, como no menu ele tem 40 px de altura e na guia 16 px, os detalhes são simplificados:
+ * a sombra longa fica lisa e mais curta, o preenchimento deslocado fica liso (ou em fade
+ * liso, no lugar do pontilhado) e o contorno engrossa.
+ * O logo inteiro (o do banner e do 500 × 500, em vermelho/rosa) não muda.
  */
+const GREY = 0.44; // quanto da cor do texto vai na segunda tinta
+const mono = (draw) => (a) => {
+  const d = draw(a);
+  return { ...d, layers: d.layers.map((ly) => ({ fg: true, flat: true, relief: "none", o: ly.fg ? ly.o : GREY * (ly.o || 1), el: ly.el })) };
+};
 const SITE_DRAW = [
   longShadow(SILS.hot, { c: ROSA, mode: "solid", len: 5.5 }),
   under(SILS.hot, { c: ROSA, tex: texSolid, ring: 1.15 }),
   under(SILS.pillow, { c: ROSA, tex: texSolid, ring: 0.95 }),
   under(SILS.hot, { c: ROSA, tex: texFade((w, h) => [0, 5, 0, h + 3], [[0.12, "#fff"], [1, "#000"]]), ring: 1.15 }),
-  null, // a sombra em fade já encurta sozinha na versão de site
-];
+  longShadow(SILS.linksArcs, { c: ROSA, mode: "soft", len: 8 }),
+].map(mono);
 
 export const V13 = [
   same(0, [12, 1]),
@@ -54,12 +62,8 @@ export const V13 = [
 /** Itens da leva 13. */
 export const V13_ITEMS = V13.map((_, i) => ({ id: i + 1 }));
 
-/**
- * O tema do site com estes logos: a home aprovada (preto e branco, com cor só nos
- * detalhes), com os detalhes na mesma tinta do logo, e não mais em preto e branco puro.
- */
-const SITE_THEME = { "--accent": "343 86% 58%", "--accent-foreground": "0 0% 100%", "--lx-n1": "343 86% 58%" };
-export const v13Source = () => ({ theme: SITE_THEME });
+/** Com estes logos o site fica como é: preto e branco, sem cor nenhuma (o tema do kit 7). */
+export const v13Source = () => KITS[6];
 
 /** O logo da leva 13. only, fgO e cO servem para o banner (só as partes de cor, ou o logo esmaecido). */
 export const Finished13 = ({ kit, size, ...rest }) => <Finish11 specs={V13} kit={kit} size={size} {...rest} />;
