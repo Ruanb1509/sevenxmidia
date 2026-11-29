@@ -6,11 +6,15 @@ import { V9 } from "../components/landing/LogoV9";
 import { V9B } from "../components/landing/LogoV9b";
 import { V10 } from "../components/landing/LogoV10";
 import { V11, V11_CONFIGS, SELECAO } from "../components/landing/LogoV11";
+import { V12 } from "../components/landing/LogoV12";
 
 /**
- * Rota /selecao: em cima, os logos escolhidos pelo dono, exatamente como estão;
- * abaixo, a leva 11 (feita a partir deles), cada logo com a sua VERSÃO DE SITE:
- * recortes do site de verdade (menu e quadradinho, tema escuro e claro) e ícone de guia.
+ * Rota /selecao, nesta ordem:
+ *   1. os logos escolhidos pelo dono, exatamente como estão (originais)
+ *   2. a versão final de cada um: o mesmo desenho, só refinado (leva 12)
+ *   3. a leva 11: as 30 versões feitas a partir dos escolhidos
+ * As versões finais e a leva 11 aparecem também na VERSÃO DE SITE: recortes do site
+ * de verdade (menu e quadradinho, tema escuro e claro) e ícone de guia.
  * Página de trabalho, fora do site público.
  */
 const SPECS = { 8: V7, 9: V9, 9.5: V9B, 10: V10 };
@@ -110,6 +114,50 @@ const Chosen = ({ sel }) => {
   );
 };
 
+// a versão final de um escolhido: o original pequeno ao lado, para comparar
+const Final = ({ sel, i }) => {
+  const [v, id] = sel;
+  const kit = { id: i + 1 };
+  const orig = { id };
+  return (
+    <article id={`final-${i + 1}`} className="rounded-2xl border border-neutral-800 bg-neutral-950 p-4">
+      <header className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <h3 className="text-base font-semibold text-neutral-100">
+          <a href={`#${anchor(sel)}`} className="mr-3 rounded-full border border-neutral-700 px-2.5 py-1 font-mono text-[11px] font-normal text-neutral-300 hover:border-neutral-400">
+            Final do {tag(sel).toLowerCase()}
+          </a>
+          {nameOf(sel)}
+        </h3>
+        <p className="w-full text-sm text-neutral-400">O que mudou: {V12[i].idea} O desenho é o mesmo.</p>
+      </header>
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-col gap-1">
+          <Label>Original</Label>
+          <div className="flex gap-2">
+            {["dark", "light"].map((on) => (
+              <div key={on} className="flex items-center justify-center rounded-xl" style={{ width: 104, height: 104, background: PURE[on], border: line }}>
+                <PngLogo kit={orig} on={on} size={90} v={v} />
+              </div>
+            ))}
+          </div>
+        </div>
+        <span className="pb-10 text-xl text-neutral-600">→</span>
+        <div className="flex flex-col gap-1">
+          <Label>Versão final</Label>
+          <div className="flex gap-2">
+            {["dark", "light"].map((on) => (
+              <div key={on} className="flex items-center justify-center rounded-xl" style={{ width: 168, height: 168, background: PURE[on], border: line }}>
+                <PngLogo kit={kit} on={on} size={150} v={12} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <SiteView kit={kit} v={12} />
+    </article>
+  );
+};
+
 const Novo = ({ kit }) => {
   const spec = V11[kit.id - 1];
   return (
@@ -151,15 +199,19 @@ const SelecaoPage = () => (
         SevenX — seleção
       </h1>
       <p className="mt-3 max-w-3xl text-neutral-400">
-        Em cima, os {SELECAO.length} logos escolhidos, exatamente como estão. Abaixo, a leva 11, feita a partir deles: cada logo aparece inteiro e na
-        versão de site, com recortes do site de verdade (menu e quadradinho, no tema escuro e no claro) e como ícone de guia.
+        Em cima, os {SELECAO.length} logos escolhidos, exatamente como estão. Depois, a versão final de cada um (o mesmo desenho, só refinado). Por
+        último, a leva 11, com as 30 versões feitas a partir deles. As versões finais e a leva 11 aparecem também na versão de site, com recortes
+        do site de verdade (menu e quadradinho, no tema escuro e no claro) e como ícone de guia.
       </p>
       <nav className="mt-5 flex flex-wrap gap-2 text-sm">
         <a href="#escolhidos" className="rounded-full border border-neutral-700 px-4 py-2 text-neutral-200 hover:border-neutral-400">
           Os escolhidos
         </a>
+        <a href="#finais" className="rounded-full border border-neutral-700 px-4 py-2 text-neutral-200 hover:border-neutral-400">
+          Versões finais
+        </a>
         <a href="#leva-11" className="rounded-full border border-neutral-700 px-4 py-2 text-neutral-200 hover:border-neutral-400">
-          Leva 11 e versão de site
+          Leva 11
         </a>
         <a href="/levas" className="rounded-full border border-neutral-800 px-4 py-2 text-neutral-500 hover:border-neutral-500 hover:text-neutral-200">
           Todas as levas (6 em diante)
@@ -174,6 +226,21 @@ const SelecaoPage = () => (
         <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(620px, 1fr))" }}>
           {SELECAO.map((sel) => (
             <Chosen key={anchor(sel)} sel={sel} />
+          ))}
+        </div>
+      </section>
+
+      <section id="finais" className="pt-14">
+        <h2 className="text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
+          Versões finais
+        </h2>
+        <p className="mb-5 mt-1 max-w-3xl text-sm text-neutral-400">
+          Uma para cada escolhido, na mesma ordem. É só refinamento: nenhuma forma mudou. Cada logo ganhou lustre (volume macio nas peças), grão
+          mais fino e a mesma cor do original, mais viva no preto e mais firme no branco.
+        </p>
+        <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(720px, 1fr))" }}>
+          {SELECAO.map((sel, i) => (
+            <Final key={anchor(sel)} sel={sel} i={i} />
           ))}
         </div>
       </section>

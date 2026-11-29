@@ -161,15 +161,49 @@ export const Finish11 = ({ specs, kit, size }) => {
             <feMergeNode in="hi" />
           </feMerge>
         </filter>
+        {/* lustre: o meio-termo entre o relevo fino e o volume de balão, para refinar sem mudar o desenho */}
+        <filter id={`pl${id}`} filterUnits="userSpaceOnUse" {...box} colorInterpolationFilters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="0.5" result="b" />
+          <feOffset in="b" dx="0.5" dy="0.65" result="o1" />
+          <feComposite in="SourceAlpha" in2="o1" operator="out" result="e1" />
+          <feFlood floodColor="#fff" floodOpacity="0.5" />
+          <feComposite in2="e1" operator="in" result="hi" />
+          <feOffset in="b" dx="-0.5" dy="-0.65" result="o2" />
+          <feComposite in="SourceAlpha" in2="o2" operator="out" result="e2" />
+          <feFlood floodColor="#000" floodOpacity="0.36" />
+          <feComposite in2="e2" operator="in" result="lo" />
+          <feMerge>
+            <feMergeNode in="SourceGraphic" />
+            <feMergeNode in="lo" />
+            <feMergeNode in="hi" />
+          </feMerge>
+        </filter>
+        {/* lustre leve, para peças finas (contornos, elos, quadradinhos) */}
+        <filter id={`pm${id}`} filterUnits="userSpaceOnUse" {...box} colorInterpolationFilters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="0.3" result="b" />
+          <feOffset in="b" dx="0.3" dy="0.4" result="o1" />
+          <feComposite in="SourceAlpha" in2="o1" operator="out" result="e1" />
+          <feFlood floodColor="#fff" floodOpacity="0.34" />
+          <feComposite in2="e1" operator="in" result="hi" />
+          <feOffset in="b" dx="-0.3" dy="-0.4" result="o2" />
+          <feComposite in="SourceAlpha" in2="o2" operator="out" result="e2" />
+          <feFlood floodColor="#000" floodOpacity="0.32" />
+          <feComposite in2="e2" operator="in" result="lo" />
+          <feMerge>
+            <feMergeNode in="SourceGraphic" />
+            <feMergeNode in="lo" />
+            <feMergeNode in="hi" />
+          </feMerge>
+        </filter>
       </defs>
       <g transform={fit}>
         {layers.map((ly, i) => (
-          <g key={i} filter={ly.relief === "none" ? undefined : u(ly.relief === "puff" ? "pf" : "bv")} opacity={ly.o}>
+          <g key={i} filter={ly.relief === "none" ? undefined : u({ puff: "pf", polish: "pl", mild: "pm" }[ly.relief] || "bv")} opacity={ly.o}>
             <g mask={u(`m${i}`)}>
               {ly.raw || <rect {...box} fill={ly.fg ? "currentColor" : u(`g${i}`)} />}
               {!ly.flat && <rect {...box} fill={u("sh")} />}
               {!ly.flat && <rect {...box} fill={u("sd")} />}
-              {!ly.flat && <rect {...box} filter={u("gr")} opacity={ly.fg ? 0.14 : 0.2} />}
+              {!ly.flat && <rect {...box} filter={u("gr")} opacity={ly.grain || (ly.fg ? 0.14 : 0.2)} />}
             </g>
           </g>
         ))}

@@ -10,9 +10,10 @@ import { V9, V9_CONFIGS } from "../components/landing/LogoV9";
 import { V9B, V9B_CONFIGS, V9B_ITEMS } from "../components/landing/LogoV9b";
 import { V10, V10_CONFIGS, V10_ITEMS } from "../components/landing/LogoV10";
 import { V11, V11_CONFIGS } from "../components/landing/LogoV11";
+import { V12, V12_CONFIGS, V12_ITEMS } from "../components/landing/LogoV12";
 
 /**
- * Rota /levas: as levas 6 a 11 do catálogo de logos numa página só,
+ * Rota /levas: as levas 6 a 12 do catálogo de logos numa página só,
  * sem trocar de versão. Página de trabalho, fora do site público.
  */
 const BLACK = "#050505";
@@ -135,6 +136,17 @@ const LEVAS = [
     png: true,
     min: 470,
   },
+  {
+    v: 12,
+    title: "Leva 12",
+    sub: "A versão final de cada um dos dez escolhidos (página /selecao). É só refinamento: o desenho é o do original, com lustre, brilho e cor refinados.",
+    name: (kit) => V12[kit.id - 1].name,
+    groups: V12_CONFIGS,
+    groupOf: (kit) => V12[kit.id - 1].cfg,
+    items: V12_ITEMS,
+    png: true,
+    min: 470,
+  },
 ];
 
 // a página mostra só da leva 6 em diante; as anteriores continuam salvas no catálogo (/kits)
@@ -246,10 +258,10 @@ const LevasPage = () => (
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1560px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-        SevenX — levas 6 a 11
+        SevenX — levas 6 a 12
       </h1>
       <p className="mt-3 max-w-3xl text-neutral-400">
-        Da leva 6 em diante, numa página só, cada logo no preto e no branco. Nas levas 8 a 11 eles são PNGs com
+        Da leva 6 em diante, numa página só, cada logo no preto e no branco. Nas levas 8 a 12 eles são PNGs com
         acabamento e aparecem também como ícone de guia do navegador. As levas 0 a 5 continuam salvas no catálogo
         completo. Clique em qualquer logo para abrir a home com ele.
       </p>
@@ -260,7 +272,7 @@ const LevasPage = () => (
           </a>
         ))}
         <a href="/selecao" className="rounded-full border border-neutral-500 px-4 py-2 text-white hover:border-white">
-          Seleção: os escolhidos + leva 11
+          Seleção: os escolhidos, as versões finais e a leva 11
         </a>
         <a href="/kits" className="rounded-full border border-neutral-800 px-4 py-2 text-neutral-500 hover:border-neutral-500 hover:text-neutral-200">
           Catálogo completo, com os prints da home
