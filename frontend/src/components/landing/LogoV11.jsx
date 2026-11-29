@@ -346,7 +346,7 @@ const trailFilter = (key, w, h, { len = 10, q = 0.985, dir = [1, 1], stages = 6 
           </React.Fragment>
         );
       })}
-      <feComponentTransfer in={`g${stages}`}>{rgb(1 / (1 - e), -e / (1 - e))}</feComponentTransfer>
+      {q < 1 ? <feComponentTransfer in={`g${stages}`}>{rgb(1 / (1 - e), -e / (1 - e))}</feComponentTransfer> : <feComponentTransfer in={`g${stages}`}>{rgb(1, 0)}</feComponentTransfer>}
     </filter>
   );
 };
@@ -545,8 +545,9 @@ const longShadow = (silFn, { c, mode = "soft", len: len0 = 10, p: p0 = 2.4 }) =>
   const len = site ? Math.min(len0, 8) : len0;
   const p = site ? 2.9 : p0;
   const s = silFn(id);
-  const w = s.w + len * 0.9;
-  const h = (s.h || H) + len * 0.9;
+  const reach = mode === "solid" ? 1 : 0.9;
+  const w = s.w + len * reach;
+  const h = (s.h || H) + len * reach;
   const field = (
     <g filter={`url(#tr${id})`}>
       {full(w, h, K)}
@@ -563,7 +564,7 @@ const longShadow = (silFn, { c, mode = "soft", len: len0 = 10, p: p0 = 2.4 }) =>
         relief: mode === "soft" ? "none" : undefined,
         el: (
           <>
-            {trailFilter(`tr${id}`, w, h, { len })}
+            {trailFilter(`tr${id}`, w, h, mode === "solid" ? { len, q: 1 } : { len })}
             {morph(`g${id}`, w, h, "gap")}
             {body}
             <g filter={`url(#g${id})`}>{s.el}</g>
@@ -576,9 +577,10 @@ const longShadow = (silFn, { c, mode = "soft", len: len0 = 10, p: p0 = 2.4 }) =>
 };
 
 /** Por baixo: contorno na cor do texto por cima; atrás, deslocado, o preenchimento com a textura tex. */
-const under = (silFn, { c, tex }) => ({ id, site }) => {
+const under = (silFn, { c, tex, ring }) => ({ id, site }) => {
   const o = 2.6;
-  const a = 0.8;
+  // ring = desfoque do contorno (0,85 por padrão): maior = contorno mais grosso, para tamanho pequeno
+  const a = ring ? Math.max(0.8, ring * 0.88) : 0.8;
   const s = silFn(id);
   const sh = s.h || H;
   const w = s.w + o + 2 * a;
@@ -592,7 +594,7 @@ const under = (silFn, { c, tex }) => ({ id, site }) => {
         fg: true,
         el: (
           <g transform={`translate(${a} ${a})`}>
-            {morph(`e${id}`, s.w, sh, "ring")}
+            {morph(`e${id}`, s.w, sh, "ring", ring)}
             <g filter={`url(#e${id})`}>{s.el}</g>
           </g>
         ),
@@ -1429,7 +1431,11 @@ export const v11Source = (kit) => KITS[V11[kit.id - 1].src - 1];
 /** O logo da leva 11, com o acabamento. */
 export const Finished11 = ({ kit, size }) => <Finish11 specs={V11} kit={kit} size={size} />;
 
+// preenchimentos simples, para a versão de site: liso, ou um fade liso (sem pontos)
+const texSolid = (key, w, h) => full(w, h, W);
+const texFade = (v, stops) => (key, w, h) => fadeField(key, w, h, v(w, h), stops);
+
 // peças reaproveitadas pela leva 13 (as selecionadas, com a cor padronizada)
-export { under, longShadow, SILS, stippleFade };
+export { under, longShadow, SILS, stippleFade, texSolid, texFade };
 
 export default Finished11;

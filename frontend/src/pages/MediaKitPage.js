@@ -99,7 +99,7 @@ const Banner = ({ it }) => {
 /**
  * O banner novo (leva 13), em 1500 × 500, feito com o próprio logo:
  * o logo grande e nítido à esquerda, sobre uma luz vermelho/rosa; a marca do site
- * (letra de quadradinhos + ponto) com a frase do topo da home; e, à direita, as partes
+ * (letra de quadradinhos + ponto), sem frase nenhuma; e, à direita, as partes
  * de cor do mesmo logo, gigantes, entrando aos poucos e cortadas na borda.
  */
 const BannerV2 = ({ id }) => {
@@ -121,13 +121,10 @@ const BannerV2 = ({ id }) => {
       <div style={{ position: "absolute", left: 92, top: 30 }}>
         <Finished13 kit={kit} size={440} />
       </div>
-      <div style={{ position: "absolute", left: 590, top: 0, height: 500, display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>
-        <span style={{ display: "inline-flex", alignItems: "baseline", fontFamily: "'Doto', monospace", fontWeight: 900, fontSize: 92, lineHeight: 1, letterSpacing: "-0.02em" }}>
+      <div style={{ position: "absolute", left: 590, top: 0, height: 500, display: "flex", alignItems: "center" }}>
+        <span style={{ display: "inline-flex", alignItems: "baseline", fontFamily: "'Doto', monospace", fontWeight: 900, fontSize: 100, lineHeight: 1, letterSpacing: "-0.02em" }}>
           SEVENX
           <span style={{ display: "inline-block", width: "0.16em", height: "0.16em", borderRadius: "50%", background: "#F0386B", marginLeft: "0.06em" }} />
-        </span>
-        <span style={{ fontFamily: "'Geist Mono', monospace", fontWeight: 500, fontSize: 18, letterSpacing: "0.24em", textTransform: "uppercase", color: "rgba(255,255,255,0.6)" }}>
-          Ad optimization for publishers
         </span>
       </div>
       <svg width="1500" height="500" style={{ position: "absolute", inset: 0, mixBlendMode: "overlay", opacity: 0.5 }} aria-hidden="true">
@@ -218,6 +215,43 @@ const Kit = ({ it, wide }) => (
 
 const Tag = ({ children }) => <span className="mr-3 rounded-full border border-neutral-700 px-2.5 py-1 font-mono text-[11px] font-normal text-neutral-300">{children}</span>;
 
+// recorte em tamanho real (1:1) de um print da home (1280 px de largura); clicar abre o print inteiro
+const Crop = ({ src, x, y, w, h }) => (
+  <a href={src} target="_blank" rel="noreferrer" title="Abrir o print inteiro" style={{ display: "block", width: w, height: h, overflow: "hidden", borderRadius: 10, border: line, flexShrink: 0 }}>
+    <img src={src} alt="" loading="lazy" style={{ display: "block", width: 1280, maxWidth: "none", marginLeft: -x, marginTop: -y }} />
+  </a>
+);
+const tabSrc = (it, on) => `${dir(it.v)}/png/tab-${nn(it.id)}-${on}.png`;
+
+// o logo adequado ao site: recortes do site de verdade (menu, título e quadradinho) e ícone de guia
+const OnSite = ({ it }) => (
+  <div className="mt-4 rounded-xl p-3" style={{ border: line }}>
+    <Label>No site, em tamanho real · versão de site do logo (detalhes lisos, contorno mais grosso) e a cor do logo nos detalhes do site</Label>
+    <div className="mt-2 flex flex-wrap items-start gap-2">
+      <div className="flex flex-col gap-2">
+        {["dark", "light"].map((on) => (
+          <Crop key={on} src={homeSrc(it, on)} x={56} y={8} w={430} h={74} />
+        ))}
+      </div>
+      {["dark", "light"].map((on) => (
+        <Crop key={on} src={homeSrc(it, on)} x={30} y={398} w={470} h={156} />
+      ))}
+      {["dark", "light"].map((on) => (
+        <Crop key={on} src={homeSrc(it, on)} x={810} y={470} w={120} h={156} />
+      ))}
+      <div className="flex flex-col gap-2">
+        {["dark", "light"].map((on) => (
+          <span key={on} className="flex items-center gap-2 rounded-xl px-3" style={{ height: 74, background: on === "dark" ? "#000" : "#fff", border: line }}>
+            {[16, 24, 32, 48].map((sz) => (
+              <img key={sz} src={tabSrc(it, on)} width={sz} height={sz} alt="" />
+            ))}
+          </span>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
 // uma das selecionadas: com os botões do pódio
 const Pick = ({ it, pod, place }) => {
   const at = pod.indexOf(it.key);
@@ -248,6 +282,7 @@ const Pick = ({ it, pod, place }) => {
         </div>
       </header>
       <Kit it={it} wide />
+      <OnSite it={it} />
     </article>
   );
 };
