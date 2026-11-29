@@ -15,17 +15,25 @@ import CancelPage from "../src/pages/CancelPage";
 import "../src/App.css";
 import AboutPage from "./pages/AboutPage";
 import DashboardPage from "./pages/DashboardPage";
-import KitsPage from "./pages/KitsPage";
-import LevasPage from "./pages/LevasPage";
-import SelecaoPage from "./pages/SelecaoPage";
-import MediaKitPage from "./pages/MediaKitPage";
-import Tela from "./design/Tela";
-import DesignPage from "./pages/DesignPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
 
 // ?theme=light|dark força o tema sem gravar a escolha (usado para os prints da home)
 const FORCED = ["light", "dark"].find((t) => t === new URLSearchParams(window.location.search).get("theme"));
+
+// As páginas de trabalho (catálogo de logos, mediakit, kit de design) só existem rodando no
+// computador. No site publicado essas rotas não existem e o código delas nem é enviado.
+const WORK =
+  process.env.NODE_ENV !== "production"
+    ? [
+        ["/kits", React.lazy(() => import("./pages/KitsPage"))],
+        ["/levas", React.lazy(() => import("./pages/LevasPage"))],
+        ["/selecao", React.lazy(() => import("./pages/SelecaoPage"))],
+        ["/mediakit", React.lazy(() => import("./pages/MediaKitPage"))],
+        ["/design", React.lazy(() => import("./pages/DesignPage"))],
+        ["/design/tela/:id", React.lazy(() => import("./design/Tela"))],
+      ]
+    : [];
 
 function App() {
   return (
@@ -53,14 +61,17 @@ function App() {
             <Route path="/refund" element={<RefundPage />} />
             <Route path="/success" element={<SuccessPage />} />
             <Route path="/cancel" element={<CancelPage />} />
-            {/* Catálogo interno de identidade (temporário) */}
-            <Route path="/kits" element={<KitsPage />} />
-            <Route path="/levas" element={<LevasPage />} />
-            <Route path="/selecao" element={<SelecaoPage />} />
-            <Route path="/mediakit" element={<MediaKitPage />} />
-            {/* Kit de design do site: cada desenho aberto sozinho */}
-            <Route path="/design" element={<DesignPage />} />
-            <Route path="/design/tela/:id" element={<Tela />} />
+            {WORK.map(([path, Page]) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <React.Suspense fallback={null}>
+                    <Page />
+                  </React.Suspense>
+                }
+              />
+            ))}
           </Routes>
         </BrowserRouter>
         <Toaster position="top-center" />

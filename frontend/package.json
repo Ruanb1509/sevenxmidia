@@ -58,7 +58,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build",
+    "build": "react-scripts build && node scripts/prune-build.js",
     "test": "react-scripts test",
     "postinstall": "chmod +x node_modules/.bin/*"
   },
