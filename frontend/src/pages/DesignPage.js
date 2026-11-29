@@ -229,8 +229,11 @@ const DateCard = ({ d, theme }) => {
   );
 };
 
-// ?so=<seção> mostra só uma seção (identidade, mapa, telas, graficos, promocoes, carregando)
-const ONLY = new URLSearchParams(window.location.search).get("so");
+// ?so=<seção> mostra só uma seção (identidade, mapa, telas, graficos, promocoes, carregando);
+// ?data=<id> só uma data; ?tema=claro já abre com as prévias no tema claro (é daqui que saem as folhas do zip)
+const QUERY = new URLSearchParams(window.location.search);
+const ONLY = QUERY.get("so");
+const ONLY_DATE = QUERY.get("data");
 const show = (id) => !ONLY || ONLY === id;
 
 const NAV = [
@@ -243,7 +246,7 @@ const NAV = [
 ];
 
 const DesignPage = () => {
-  const [theme, setTheme] = React.useState("dark");
+  const [theme, setTheme] = React.useState(QUERY.get("tema") === "claro" ? "light" : "dark");
   const [date, setDate] = React.useState("thanksgiving");
   const [pay, setPay] = React.useState("ok");
   const [dialog, setDialog] = React.useState("password");
@@ -754,6 +757,8 @@ const DesignPage = () => {
             O banner de referência (etiqueta, “Lifetime ${OFFER.off} off” com o código, contagem, botão e fechar) refeito na identidade. A promoção é uma só e é só do Lifetime; o valor e o código (${OFFER.off} e {OFFER.code}, do seu exemplo) são os seus. De uma data para outra muda a etiqueta, o desenho em pontinhos e os enfeites soltos.
           </P>
 
+          {!ONLY_DATE && (
+            <>
           <article className="mt-6 rounded-2xl bg-neutral-950 p-4" style={{ border: line }}>
             <H3>O banner padrão (sem data)</H3>
             <P className="mt-1">Fica acima do menu, na largura toda. A faixa inverte o tema da página, como a faixa rolante da home. No celular são duas linhas.</P>
@@ -800,8 +805,10 @@ const DesignPage = () => {
               </a>
             ))}
           </div>
+            </>
+          )}
           <div className="mt-4 flex flex-col gap-4">
-            {DATES.map((d) => (
+            {DATES.filter((d) => !ONLY_DATE || d.id === ONLY_DATE).map((d) => (
               <DateCard key={d.id} d={d} theme={theme} />
             ))}
           </div>
