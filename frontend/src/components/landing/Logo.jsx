@@ -1,12 +1,14 @@
 import React from "react";
+import { useTheme } from "next-themes";
 import { Layered } from "./LogoV4";
 import { Built } from "./LogoV5";
 import { Mixed } from "./LogoV6";
 import { Remix, v7Source } from "./LogoV7";
-import { Finished } from "./LogoV8";
+import { Finished, siteSrc, tabSrc } from "./LogoV8";
 import { Finished9, v9Source } from "./LogoV9";
 import { Finished9b, v9bSource } from "./LogoV9b";
 import { Finished10, v10Source } from "./LogoV10";
+import { Finished11, v11Source } from "./LogoV11";
 
 /**
  * Marca PROVISÓRIA — o logo definitivo ainda vai ser decidido.
@@ -70,6 +72,7 @@ export const LogoTile = ({ size = 58 }) => (
  *   9 = os 20 kits que sobraram da leva 4 + ideias livres, já com o acabamento da leva 8
  * 9.5 = a antiga leva 10: união das texturizadas (leva 8) com a leva 9, 48 combinações
  *  10 = a leva 0 (os símbolos sem letra) mesclada com a leva 9, sempre em duas cores
+ *  11 = aprofundamento dos dez escolhidos: cores livres, formas novas, fades e texturas
  */
 export const KIT_VERSIONS = [
   [1, "Símbolo compondo o S"],
@@ -83,15 +86,16 @@ export const KIT_VERSIONS = [
   [9, "Os 20 que sobraram + ideias livres, já com acabamento (PNG)"],
   [9.5, "A antiga leva 10: texturizadas (leva 8) × leva 9"],
   [10, "Leva 0 (símbolos) mesclada com a leva 9, em duas cores"],
+  [11, "Aprofundamento dos escolhidos: cores, formas, fades e texturas novas"],
 ];
 export const KIT_VERSION = (() => {
   const v = Number(new URLSearchParams(window.location.search).get("v"));
-  return KIT_VERSIONS.some(([n]) => n === v) ? v : 10;
+  return KIT_VERSIONS.some(([n]) => n === v) ? v : 11;
 })();
 
 /** Kit que dá a paleta da home: nas levas 7 a 9 é o kit de origem do logo. */
 export const themeKit = (kit) =>
-  KIT_VERSION === 10 ? v10Source(kit) : KIT_VERSION === 9.5 ? v9bSource(kit) : KIT_VERSION === 9 ? v9Source(kit) : KIT_VERSION >= 7 ? v7Source(kit) : kit;
+  KIT_VERSION === 11 ? v11Source(kit) : KIT_VERSION === 10 ? v10Source(kit) : KIT_VERSION === 9.5 ? v9bSource(kit) : KIT_VERSION === 9 ? v9Source(kit) : KIT_VERSION >= 7 ? v7Source(kit) : kit;
 
 const MONO = { a: "currentColor", b: "currentColor", c: "currentColor", ob: 0.5, oc: 0.28 };
 const fgOr = (c) => (c === "fg" ? "currentColor" : c);
@@ -393,6 +397,39 @@ const Block = ({ kit, size, mono, colors, markBg }) => {
 };
 
 /**
+ * O logo como o site usa (leva 11 em diante): a versão de site, em PNG.
+ * No menu e no rodapé entra recortada rente, pela altura; no quadradinho, o ícone.
+ */
+const SiteLogo = ({ kit, size, v, tile, bg }) => {
+  // forcedTheme: tema imposto pela URL (prints); senão, o tema escolhido no site
+  const { resolvedTheme, forcedTheme } = useTheme();
+  const dark = (forcedTheme || resolvedTheme) !== "light";
+  if (tile) {
+    return (
+      <span
+        role="img"
+        aria-label="SevenX"
+        style={{
+          width: size,
+          height: size,
+          flexShrink: 0,
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          overflow: "hidden",
+          borderRadius: size * 0.24,
+          background: bg || "hsl(var(--foreground))",
+        }}
+      >
+        {/* o quadradinho tem a cor do texto, então leva a versão do logo para o fundo contrário */}
+        <img src={tabSrc(kit, dark ? "light" : "dark", v)} width={size * 0.8} height={size * 0.8} alt="" />
+      </span>
+    );
+  }
+  return <img src={siteSrc(kit, dark ? "dark" : "light", v)} alt="SevenX" style={{ display: "block", height: size, width: "auto", flexShrink: 0 }} />;
+};
+
+/**
  * Logo de um kit do catálogo: símbolo + S.
  *  - variant "bare": sem moldura, nas cores do kit
  *  - variant "tile": ícone de app — quadrado na cor do kit, logo por cima
@@ -402,9 +439,11 @@ const Block = ({ kit, size, mono, colors, markBg }) => {
 export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg, under, v }) => {
   // v: versão (leva) a desenhar; sem ele, vale a da URL
   const ver = v || KIT_VERSION;
+  // No site (sem cor imposta pelo catálogo), da leva 11 em diante entra a versão de site
+  if (ver >= 11 && !fg && variant !== "symbol") return <SiteLogo kit={kit} size={size} v={ver} tile={variant === "tile"} bg={bg} />;
   // Levas 8 a 10: logo com acabamento. A textura fica só no logo; o fundo é sempre neutro.
   if (ver >= 8) {
-    const Fin = ver === 10 ? Finished10 : ver === 9.5 ? Finished9b : ver === 9 ? Finished9 : Finished;
+    const Fin = ver === 11 ? Finished11 : ver === 10 ? Finished10 : ver === 9.5 ? Finished9b : ver === 9 ? Finished9 : Finished;
     if (variant === "tile") {
       return (
         <span

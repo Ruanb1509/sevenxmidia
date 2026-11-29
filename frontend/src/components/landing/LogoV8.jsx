@@ -162,6 +162,9 @@ export const pngSrc = (kit, on = "dark", v = 8) => `${process.env.PUBLIC_URL}/ki
 /** PNG de 64 px, recortado rente, para ícone de guia. */
 export const tabSrc = (kit, on = "dark", v = 8) => `${process.env.PUBLIC_URL}/kits/v${v}/png/tab-${num(kit)}-${on}.png`;
 
+/** PNG da versão de site (leva 11 em diante): recortado rente, com 132 px de altura, para o menu. */
+export const siteSrc = (kit, on = "dark", v = 11) => `${process.env.PUBLIC_URL}/kits/v${v}/png/site-${num(kit)}-${on}.png`;
+
 /** O logo como imagem PNG. */
 export const PngLogo = ({ kit, on = "dark", size, v = 8 }) => (
   <img src={pngSrc(kit, on, v)} width={size} height={size} alt="" style={{ display: "block", width: size, height: size, flexShrink: 0 }} />

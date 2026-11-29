@@ -17,12 +17,16 @@ import AboutPage from "./pages/AboutPage";
 import DashboardPage from "./pages/DashboardPage";
 import KitsPage from "./pages/KitsPage";
 import LevasPage from "./pages/LevasPage";
+import SelecaoPage from "./pages/SelecaoPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
 
+// ?theme=light|dark força o tema sem gravar a escolha (usado para os prints da home)
+const FORCED = ["light", "dark"].find((t) => t === new URLSearchParams(window.location.search).get("theme"));
+
 function App() {
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} forcedTheme={FORCED}>
       <div className="App">
         <BrowserRouter>
           <ScrollToTop />
@@ -49,6 +53,7 @@ function App() {
             {/* Catálogo interno de identidade (temporário) */}
             <Route path="/kits" element={<KitsPage />} />
             <Route path="/levas" element={<LevasPage />} />
+            <Route path="/selecao" element={<SelecaoPage />} />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-center" />
