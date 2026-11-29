@@ -148,19 +148,22 @@ const BannerV2 = ({ id }) => {
  * branca fraca; a marca do site com o ponto branco; e, à direita, a segunda tinta do
  * logo (o cinza), gigante, entrando aos poucos e cortada na borda.
  */
-const BannerPB = ({ id }) => {
+// clear = sem fundo (PNG transparente): saem o preto, as luzes e o grão do fundo; ink = cor das peças
+const BannerPB = ({ id, clear = false, ink = "#fff" }) => {
   const kit = { id };
   const fade = "linear-gradient(90deg, rgba(0,0,0,0) 14%, rgba(0,0,0,0.05) 22%, rgba(0,0,0,0.2) 31%, rgba(0,0,0,0.58) 45%, #000 63%)";
   return (
-    <div style={{ position: "relative", width: 1500, height: 500, overflow: "hidden", background: "#050505", color: "#fff" }}>
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "radial-gradient(640px 430px at 21% 48%, rgba(255,255,255,0.1), rgba(255,255,255,0) 72%), radial-gradient(760px 520px at 100% 100%, rgba(255,255,255,0.09), rgba(255,255,255,0) 70%)",
-        }}
-      />
+    <div style={{ position: "relative", width: 1500, height: 500, overflow: "hidden", background: clear ? "transparent" : "#050505", color: ink }}>
+      {!clear && (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background:
+              "radial-gradient(640px 430px at 21% 48%, rgba(255,255,255,0.1), rgba(255,255,255,0) 72%), radial-gradient(760px 520px at 100% 100%, rgba(255,255,255,0.09), rgba(255,255,255,0) 70%)",
+          }}
+        />
+      )}
       <div style={{ position: "absolute", left: 640, top: -390, width: 1300, height: 1300, WebkitMaskImage: fade, maskImage: fade }}>
         <Finished14 kit={kit} size={1300} only="color" cO={0.78} />
       </div>
@@ -170,21 +173,27 @@ const BannerPB = ({ id }) => {
       <div style={{ position: "absolute", left: 590, top: 0, height: 500, display: "flex", alignItems: "center" }}>
         <span style={{ display: "inline-flex", alignItems: "baseline", fontFamily: "'Doto', monospace", fontWeight: 900, fontSize: 100, lineHeight: 1, letterSpacing: "-0.02em" }}>
           SEVENX
-          <span style={{ display: "inline-block", width: "0.16em", height: "0.16em", borderRadius: "50%", background: "#ffffff", marginLeft: "0.06em" }} />
+          <span style={{ display: "inline-block", width: "0.16em", height: "0.16em", borderRadius: "50%", background: ink, marginLeft: "0.06em" }} />
         </span>
       </div>
-      <svg width="1500" height="500" style={{ position: "absolute", inset: 0, mixBlendMode: "overlay", opacity: 0.5 }} aria-hidden="true">
-        <filter id="bgrain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" />
-          <feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1.4 -0.35" />
-        </filter>
-        <rect width="1500" height="500" filter="url(#bgrain)" />
-      </svg>
+      {!clear && (
+        <svg width="1500" height="500" style={{ position: "absolute", inset: 0, mixBlendMode: "overlay", opacity: 0.5 }} aria-hidden="true">
+          <filter id="bgrain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" />
+            <feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1.4 -0.35" />
+          </filter>
+          <rect width="1500" height="500" filter="url(#bgrain)" />
+        </svg>
+      )}
     </div>
   );
 };
 
-const RENDER = new URLSearchParams(window.location.search).get("banner");
+const QUERY = new URLSearchParams(window.location.search);
+const RENDER = QUERY.get("banner");
+// &bg=0 → sem fundo (transparente); &on=light → peças em preto, para fundo claro
+const CLEAR = QUERY.get("bg") === "0";
+const INK = QUERY.get("on") === "light" ? "#000" : "#fff";
 
 // ── seleção e pódio, guardados no navegador ──
 const KEY = "sx-mediakit-v2";
@@ -298,6 +307,38 @@ const OnSite = ({ it }) => (
   </div>
 );
 
+// kit sem fundo (PNG transparente): por enquanto, só da versão que o dono pediu
+const CLEAR_KIT = new Set(["14-1"]);
+const clearSrc = (it, what, on) => `${dir(it.v)}/kit/t/${what}-${nn(it.id)}-${on}.png`;
+const CHECK = {
+  dark: "repeating-conic-gradient(#262626 0% 25%, #161616 0% 50%) 50% / 22px 22px",
+  light: "repeating-conic-gradient(#ffffff 0% 25%, #e4e4e4 0% 50%) 50% / 22px 22px",
+};
+const INK_NAME = { dark: "para fundo escuro", light: "para fundo claro" };
+const ClearKit = ({ it }) => (
+  <div className="mt-4 rounded-xl p-3" style={{ border: line }}>
+    <Label>Sem fundo · PNG transparente (o xadrez é só para mostrar a transparência)</Label>
+    <div className="mt-2 flex flex-wrap items-start gap-4">
+      {["dark", "light"].map((on) => (
+        <div key={on} className="flex flex-col gap-2">
+          <a href={clearSrc(it, "banner", on)} target="_blank" rel="noreferrer" style={{ display: "block", width: 540, maxWidth: "100%", borderRadius: 12, border: line, background: CHECK[on], overflow: "hidden" }}>
+            <img src={clearSrc(it, "banner", on)} alt="" loading="lazy" style={{ display: "block", width: "100%", aspectRatio: "3 / 1" }} />
+          </a>
+          <Down href={clearSrc(it, "banner", on)}>banner 1500 × 500, {INK_NAME[on]}</Down>
+        </div>
+      ))}
+      {["dark", "light"].map((on) => (
+        <div key={on} className="flex flex-col gap-2">
+          <a href={clearSrc(it, "logo500", on)} target="_blank" rel="noreferrer" style={{ display: "block", width: 180, borderRadius: 12, border: line, background: CHECK[on], overflow: "hidden" }}>
+            <img src={clearSrc(it, "logo500", on)} alt="" loading="lazy" width={180} height={180} style={{ display: "block" }} />
+          </a>
+          <Down href={clearSrc(it, "logo500", on)}>logo 500 × 500, {INK_NAME[on]}</Down>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
 // uma das selecionadas: com os botões do pódio
 const Pick = ({ it, pod, place }) => {
   const at = pod.indexOf(it.key);
@@ -328,6 +369,7 @@ const Pick = ({ it, pod, place }) => {
         </div>
       </header>
       <Kit it={it} wide />
+      {CLEAR_KIT.has(it.key) && <ClearKit it={it} />}
       <OnSite it={it} />
     </article>
   );
@@ -541,8 +583,8 @@ const BannerOnly = () => {
   const One = m && m[1] === "14" ? BannerPB : BannerV2;
   return (
     <>
-      <style>{"html, body, #root, .App { margin: 0; background: #050505 !important; overflow: hidden; }"}</style>
-      {m ? <One id={Number(m[2])} /> : it ? <Banner it={it} /> : null}
+      <style>{`html, body, #root, .App { margin: 0; background: ${CLEAR ? "transparent" : "#050505"} !important; overflow: hidden; }`}</style>
+      {m ? <One id={Number(m[2])} clear={CLEAR} ink={INK} /> : it ? <Banner it={it} /> : null}
     </>
   );
 };
