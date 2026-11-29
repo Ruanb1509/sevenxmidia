@@ -1,0 +1,44 @@
+<!doctype html>
+<!--
+  Moldura de captura do kit de design (página de trabalho, fora do site).
+  Abre uma página do site dentro de um quadro na largura pedida (por exemplo 390 = celular),
+  estica o quadro até a página inteira caber e marca, na margem direita, onde começa cada seção.
+  É daqui que saem os prints do "mapa do site".
+    moldura.html?src=/%3Fstill%3D1%26theme%3Ddark&w=390
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>moldura</title>
+    <style>
+      html, body { margin: 0; background: #ff00ff; }
+      iframe { border: 0; display: block; background: #000; }
+    </style>
+  </head>
+  <body>
+    <script>
+      const q = new URLSearchParams(location.search);
+      const W = Number(q.get("w")) || 390;
+      const f = document.createElement("iframe");
+      f.width = W;
+      f.height = Number(q.get("h")) || 12400;
+      f.src = q.get("src") || "/";
+      document.body.appendChild(f);
+      // o quadro já nasce alto (a página inteira fica "à vista" e as animações de entrada disparam);
+      // as marcas dizem onde começa cada seção e, a última, onde a página acaba
+      f.onload = () =>
+        setTimeout(() => {
+          const d = f.contentDocument;
+          const root = d.querySelector(".lx");
+          const kids = root ? [...root.children] : [];
+          const tops = kids.map((el) => Math.round(el.getBoundingClientRect().top + d.documentElement.scrollTop));
+          if (kids.length) tops.push(Math.round(kids[kids.length - 1].getBoundingClientRect().bottom + d.documentElement.scrollTop));
+          tops.forEach((top) => {
+            const t = document.createElement("div");
+            t.style.cssText = "position:absolute;left:" + (W + 2) + "px;top:" + top + "px;width:14px;height:2px;background:#00ff00";
+            document.body.appendChild(t);
+          });
+        }, Number(q.get("wait")) || 6000);
+    </script>
+  </body>
+</html>

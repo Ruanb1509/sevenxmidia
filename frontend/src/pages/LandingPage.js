@@ -142,12 +142,15 @@ const PLANS = [
 const STILL = new URLSearchParams(window.location.search).has("still");
 
 const EASE = [0.2, 0.8, 0.2, 1];
-const reveal = {
-  initial: { opacity: 0, y: 28 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-80px" },
-  transition: { duration: 0.7, ease: EASE },
-};
+// com ?still=1 as seções já nascem no lugar (os prints da página inteira não podem pegar a entrada no meio)
+const reveal = STILL
+  ? {}
+  : {
+      initial: { opacity: 0, y: 28 },
+      whileInView: { opacity: 1, y: 0 },
+      viewport: { once: true, margin: "-80px" },
+      transition: { duration: 0.7, ease: EASE },
+    };
 
 const Eyebrow = ({ children, className = "" }) => (
   <p className={`flex items-center gap-2 font-mono text-xs text-muted-foreground ${className}`}>
@@ -209,7 +212,7 @@ const CodeWindow = () => {
           <motion.span
             key={line}
             className="block overflow-hidden whitespace-pre text-accent"
-            initial={{ width: 0 }}
+            initial={{ width: STILL ? "100%" : 0 }}
             whileInView={{ width: "100%" }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 1.5, delay: 0.3 + i * 1.5, ease: "linear" }}

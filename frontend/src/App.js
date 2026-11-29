@@ -19,6 +19,8 @@ import KitsPage from "./pages/KitsPage";
 import LevasPage from "./pages/LevasPage";
 import SelecaoPage from "./pages/SelecaoPage";
 import MediaKitPage from "./pages/MediaKitPage";
+import Tela from "./design/Tela";
+import DesignPage from "./pages/DesignPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
 
@@ -56,6 +58,9 @@ function App() {
             <Route path="/levas" element={<LevasPage />} />
             <Route path="/selecao" element={<SelecaoPage />} />
             <Route path="/mediakit" element={<MediaKitPage />} />
+            {/* Kit de design do site: cada desenho aberto sozinho */}
+            <Route path="/design" element={<DesignPage />} />
+            <Route path="/design/tela/:id" element={<Tela />} />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-center" />
