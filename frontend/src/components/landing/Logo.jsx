@@ -4,7 +4,7 @@ import { Layered } from "./LogoV4";
 import { Built } from "./LogoV5";
 import { Mixed } from "./LogoV6";
 import { Remix, v7Source } from "./LogoV7";
-import { Finished, siteSrc, tabSrc } from "./LogoV8";
+import { Finished, siteSrc } from "./LogoV8";
 import { Finished9, v9Source } from "./LogoV9";
 import { Finished9b, v9bSource } from "./LogoV9b";
 import { Finished10, v10Source } from "./LogoV10";
@@ -12,6 +12,7 @@ import { Finished11, v11Source } from "./LogoV11";
 import { Finished12, v12Source } from "./LogoV12";
 import { Finished13, v13Source } from "./LogoV13";
 import { Finished14, v14Source } from "./LogoV14";
+import { Finished15, v15Source } from "./LogoV15";
 
 /**
  * Marca PROVISÓRIA — o logo definitivo ainda vai ser decidido.
@@ -48,12 +49,12 @@ export const Wordmark = ({ size = 24, className = "" }) => (
   </span>
 );
 
-/** Quadradinho usado como roteador no gráfico do hero. */
+/** A marca usada como roteador no gráfico do hero. Sem fundo: as letras direto sobre a página. */
 export const LogoTile = ({ size = 58 }) => (
   <span
     aria-hidden="true"
-    className="lx-fill inline-flex items-center justify-center"
-    style={{ width: size, height: size, borderRadius: size * 0.24 }}
+    className="inline-flex items-center justify-center"
+    style={{ width: size, height: size, color: "hsl(var(--foreground))" }}
   >
     <span className="inline-flex items-baseline" style={{ ...matrix, fontSize: size * 0.6 }}>
       SX
@@ -79,6 +80,7 @@ export const LogoTile = ({ size = 58 }) => (
  *  12 = versão final de cada escolhido: o mesmo desenho, só com refinamento (lustre, brilho, cor)
  *  13 = as selecionadas no mediakit, com a cor padronizada no vermelho/rosa
  *  14 = as mesmas selecionadas, padronizadas em preto e branco (logo, banner e site)
+ *  15 = a versão 1 com elementos da fonte do site (os quadradinhos), em preto e branco
  */
 export const KIT_VERSIONS = [
   [1, "Símbolo compondo o S"],
@@ -96,15 +98,16 @@ export const KIT_VERSIONS = [
   [12, "Versão final de cada escolhido: o mesmo desenho, só refinado"],
   [13, "As selecionadas no mediakit, com a cor padronizada no vermelho/rosa"],
   [14, "As selecionadas, padronizadas em preto e branco"],
+  [15, "A versão 1 com elementos da fonte do site (quadradinhos)"],
 ];
 export const KIT_VERSION = (() => {
   const v = Number(new URLSearchParams(window.location.search).get("v"));
-  return KIT_VERSIONS.some(([n]) => n === v) ? v : 14;
+  return KIT_VERSIONS.some(([n]) => n === v) ? v : 15;
 })();
 
 /** Kit que dá a paleta da home: nas levas 7 a 9 é o kit de origem do logo. */
 export const themeKit = (kit) =>
-  KIT_VERSION === 14 ? v14Source(kit) : KIT_VERSION === 13 ? v13Source(kit) : KIT_VERSION === 12 ? v12Source(kit) : KIT_VERSION === 11 ? v11Source(kit) : KIT_VERSION === 10 ? v10Source(kit) : KIT_VERSION === 9.5 ? v9bSource(kit) : KIT_VERSION === 9 ? v9Source(kit) : KIT_VERSION >= 7 ? v7Source(kit) : kit;
+  KIT_VERSION === 15 ? v15Source(kit) : KIT_VERSION === 14 ? v14Source(kit) : KIT_VERSION === 13 ? v13Source(kit) : KIT_VERSION === 12 ? v12Source(kit) : KIT_VERSION === 11 ? v11Source(kit) : KIT_VERSION === 10 ? v10Source(kit) : KIT_VERSION === 9.5 ? v9bSource(kit) : KIT_VERSION === 9 ? v9Source(kit) : KIT_VERSION >= 7 ? v7Source(kit) : kit;
 
 const MONO = { a: "currentColor", b: "currentColor", c: "currentColor", ob: 0.5, oc: 0.28 };
 const fgOr = (c) => (c === "fg" ? "currentColor" : c);
@@ -407,31 +410,18 @@ const Block = ({ kit, size, mono, colors, markBg }) => {
 
 /**
  * O logo como o site usa (leva 11 em diante): a versão de site, em PNG.
- * No menu e no rodapé entra recortada rente, pela altura; no quadradinho, o ícone.
+ * No menu e no rodapé entra recortada rente, pela altura; no lugar do quadradinho do hero
+ * entra o mesmo logo, sem fundo nenhum.
  */
-const SiteLogo = ({ kit, size, v, tile, bg }) => {
+const SiteLogo = ({ kit, size, v, tile }) => {
   // forcedTheme: tema imposto pela URL (prints); senão, o tema escolhido no site
   const { resolvedTheme, forcedTheme } = useTheme();
   const dark = (forcedTheme || resolvedTheme) !== "light";
   if (tile) {
+    // sem fundo: o logo direto sobre a página, na versão do tema
     return (
-      <span
-        role="img"
-        aria-label="SevenX"
-        style={{
-          width: size,
-          height: size,
-          flexShrink: 0,
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          overflow: "hidden",
-          borderRadius: size * 0.24,
-          background: bg || "hsl(var(--foreground))",
-        }}
-      >
-        {/* o quadradinho tem a cor do texto, então leva a versão do logo para o fundo contrário */}
-        <img src={tabSrc(kit, dark ? "light" : "dark", v)} width={size * 0.8} height={size * 0.8} alt="" />
+      <span role="img" aria-label="SevenX" style={{ width: size, height: size, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+        <img src={siteSrc(kit, dark ? "dark" : "light", v)} alt="" style={{ display: "block", width: "auto", height: "auto", maxWidth: size * 1.2, maxHeight: size, flexShrink: 0 }} />
       </span>
     );
   }
@@ -449,10 +439,10 @@ export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg
   // v: versão (leva) a desenhar; sem ele, vale a da URL
   const ver = v || KIT_VERSION;
   // No site (sem cor imposta pelo catálogo), da leva 11 em diante entra a versão de site
-  if (ver >= 11 && !fg && variant !== "symbol") return <SiteLogo kit={kit} size={size} v={ver} tile={variant === "tile"} bg={bg} />;
+  if (ver >= 11 && !fg && variant !== "symbol") return <SiteLogo kit={kit} size={size} v={ver} tile={variant === "tile"} />;
   // Levas 8 a 10: logo com acabamento. A textura fica só no logo; o fundo é sempre neutro.
   if (ver >= 8) {
-    const Fin = ver === 14 ? Finished14 : ver === 13 ? Finished13 : ver === 12 ? Finished12 : ver === 11 ? Finished11 : ver === 10 ? Finished10 : ver === 9.5 ? Finished9b : ver === 9 ? Finished9 : Finished;
+    const Fin = ver === 15 ? Finished15 : ver === 14 ? Finished14 : ver === 13 ? Finished13 : ver === 12 ? Finished12 : ver === 11 ? Finished11 : ver === 10 ? Finished10 : ver === 9.5 ? Finished9b : ver === 9 ? Finished9 : Finished;
     if (variant === "tile") {
       return (
         <span

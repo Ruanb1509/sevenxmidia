@@ -4,6 +4,7 @@ import { V11, SELECAO } from "../components/landing/LogoV11";
 import { V12 } from "../components/landing/LogoV12";
 import { V13, Finished13 } from "../components/landing/LogoV13";
 import { V14, Finished14 } from "../components/landing/LogoV14";
+import { V15 } from "../components/landing/LogoV15";
 import ACCENT from "../components/landing/mediakit.json";
 
 /**
@@ -281,7 +282,7 @@ const tabSrc = (it, on) => `${dir(it.v)}/png/tab-${nn(it.id)}-${on}.png`;
 // o logo adequado ao site (preto e branco): recortes do site de verdade (menu, título e quadradinho) e ícone de guia
 const OnSite = ({ it }) => (
   <div className="mt-4 rounded-xl p-3" style={{ border: line }}>
-    <Label>No site, em tamanho real · o site fica preto e branco e o logo entra em preto e branco (versão de site)</Label>
+    <Label>No site, em tamanho real · menu, título e o logo no meio do gráfico, agora sem o quadradinho de fundo</Label>
     <div className="mt-2 flex flex-wrap items-start gap-2">
       <div className="flex flex-col gap-2">
         {["dark", "light"].map((on) => (
@@ -337,6 +338,55 @@ const ClearKit = ({ it }) => (
       ))}
     </div>
   </div>
+);
+
+// a versão 1 com elementos da fonte do site (leva 15): as opções, sem fundo
+const FONT = V15.map((s, i) => ({ key: `15-${i + 1}`, v: 15, id: i + 1, label: `Opção ${i + 1}`, name: s.name, sub: s.idea }));
+const FontCard = ({ it }) => (
+  <article id={`mk-${it.key}`} className="rounded-2xl bg-neutral-950 p-4" style={{ border: "2px solid #262626" }}>
+    <header className="mb-4">
+      <h3 className="text-base font-semibold text-neutral-100">
+        <Tag>{it.label}</Tag>
+        {it.name}
+      </h3>
+      <p className="mt-1 text-sm text-neutral-500">{it.sub}</p>
+    </header>
+    <div className="flex flex-wrap items-start gap-5">
+      <div className="flex flex-col gap-2">
+        <Label>O logo, no preto e no branco</Label>
+        <div className="flex gap-2">
+          {["dark", "light"].map((on) => (
+            <div key={on} className="flex items-center justify-center rounded-xl" style={{ width: 240, height: 240, background: on === "dark" ? "#000" : "#fff", border: line }}>
+              <img src={pngSrc({ id: it.id }, on, it.v)} alt="" loading="lazy" width={220} height={220} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label>Sem fundo · logo 500 × 500 em PNG transparente</Label>
+        <div className="flex gap-2">
+          {["dark", "light"].map((on) => (
+            <div key={on} className="flex flex-col gap-2">
+              <a href={clearSrc(it, "logo500", on)} target="_blank" rel="noreferrer" style={{ display: "block", width: 160, borderRadius: 12, border: line, background: CHECK[on], overflow: "hidden" }}>
+                <img src={clearSrc(it, "logo500", on)} alt="" loading="lazy" width={160} height={160} style={{ display: "block" }} />
+              </a>
+              <Down href={clearSrc(it, "logo500", on)}>{INK_NAME[on]}</Down>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label>Homepage do site</Label>
+        <a href={homeSrc(it, "dark")} target="_blank" rel="noreferrer" title="Abrir o print inteiro">
+          <img src={homeSrc(it, "dark")} alt="" loading="lazy" style={{ display: "block", width: 380, maxWidth: "100%", aspectRatio: "1280 / 760", borderRadius: 12, border: line }} />
+        </a>
+        <a href={`/?kit=${it.id}&v=${it.v}`} target="_blank" rel="noreferrer" className="font-mono text-[10px] uppercase tracking-widest text-neutral-400 underline-offset-4 hover:text-white hover:underline">
+          abrir o site ↗
+        </a>
+      </div>
+    </div>
+    <OnSite it={it} />
+  </article>
 );
 
 // uma das selecionadas: com os botões do pódio
@@ -473,6 +523,9 @@ const MediaKitPage = () => {
           <span className="mr-2 text-sm font-semibold text-white" data-testid="contagem">
             Pódio: {done} de 3 definidos
           </span>
+          <a href="#fonte" className={`${pill} ${off}`}>
+            Logo com a fonte do site
+          </a>
           <a href="#selecionadas" className={`${pill} ${off}`}>
             As {PICKS.length} selecionadas
           </a>
@@ -495,7 +548,22 @@ const MediaKitPage = () => {
           de perfil por cima, logo 500 × 500 no fundo preto e no fundo branco, e a homepage do site. Marque 1º, 2º e 3º para montar o pódio final.
         </p>
 
-        <section className="pt-8">
+        <section id="fonte" className="pt-8" style={{ scrollMarginTop: 80 }}>
+          <h2 className="mb-1 text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
+            A versão 1 com elementos da fonte do site <span className="font-mono text-sm font-normal text-neutral-500">{FONT.length} opções</span>
+          </h2>
+          <p className="mb-4 max-w-3xl text-sm text-neutral-400">
+            Os quadradinhos da fonte do site entram no logo de três jeitos, em preto e branco. Os arquivos são PNG sem fundo. No site, o logo no meio do
+            gráfico também fica sem o quadradinho de fundo.
+          </p>
+          <div className="flex flex-col gap-4">
+            {FONT.map((it) => (
+              <FontCard key={it.key} it={it} />
+            ))}
+          </div>
+        </section>
+
+        <section className="pt-10">
           <h2 className="text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
             Pódio final
           </h2>

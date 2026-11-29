@@ -12,6 +12,7 @@ import { V11, V11_CONFIGS } from "../components/landing/LogoV11";
 import { V12, V12_CONFIGS, V12_ITEMS } from "../components/landing/LogoV12";
 import { V13, V13_CONFIGS, V13_ITEMS } from "../components/landing/LogoV13";
 import { V14, V14_CONFIGS, V14_ITEMS } from "../components/landing/LogoV14";
+import { V15, V15_CONFIGS, V15_ITEMS } from "../components/landing/LogoV15";
 
 /**
  * Catálogo interno dos 30 logos (rota /kits): símbolo + letra S.
@@ -24,9 +25,9 @@ const FULL = KIT_VERSION >= 4;
 // nas levas 5 e 6 cada logo é uma construção nova, com nome e ideia próprios
 const BUILT = KIT_VERSION >= 5;
 // levas 6 e 7: cada logo tem nome, ideia e grupo próprios
-const SPECS = KIT_VERSION === 14 ? V14 : KIT_VERSION === 13 ? V13 : KIT_VERSION === 12 ? V12 : KIT_VERSION === 11 ? V11 : KIT_VERSION === 10 ? V10 : KIT_VERSION === 9.5 ? V9B : KIT_VERSION === 9 ? V9 : KIT_VERSION >= 7 ? V7 : KIT_VERSION === 6 ? V6 : null;
+const SPECS = KIT_VERSION === 15 ? V15 : KIT_VERSION === 14 ? V14 : KIT_VERSION === 13 ? V13 : KIT_VERSION === 12 ? V12 : KIT_VERSION === 11 ? V11 : KIT_VERSION === 10 ? V10 : KIT_VERSION === 9.5 ? V9B : KIT_VERSION === 9 ? V9 : KIT_VERSION >= 7 ? V7 : KIT_VERSION === 6 ? V6 : null;
 // as levas 9.5 e 10 têm mais logos que kits (48 e 78); as outras, os 30 kits
-const ITEMS = KIT_VERSION === 14 ? V14_ITEMS : KIT_VERSION === 13 ? V13_ITEMS : KIT_VERSION === 12 ? V12_ITEMS : KIT_VERSION === 10 ? V10_ITEMS : KIT_VERSION === 9.5 ? V9B_ITEMS : KITS;
+const ITEMS = KIT_VERSION === 15 ? V15_ITEMS : KIT_VERSION === 14 ? V14_ITEMS : KIT_VERSION === 13 ? V13_ITEMS : KIT_VERSION === 12 ? V12_ITEMS : KIT_VERSION === 10 ? V10_ITEMS : KIT_VERSION === 9.5 ? V9B_ITEMS : KITS;
 // levas 8 e 9: logos com acabamento só no logo, em PNG, vistos em preto e branco puros
 const FIN = KIT_VERSION >= 8;
 const PURE = { dark: "#000000", light: "#ffffff" };
@@ -229,7 +230,9 @@ const KitCard = ({ kit }) => {
 // as levas 6 e 7 são agrupadas por configuração (como as peças foram combinadas)
 const groupOf = (kit) => (MIXED ? SPECS[kit.id - 1].cfg : kit.group);
 const GROUPS = MIXED
-  ? KIT_VERSION === 14
+  ? KIT_VERSION === 15
+    ? V15_CONFIGS
+    : KIT_VERSION === 14
     ? V14_CONFIGS
     : KIT_VERSION === 13
     ? V13_CONFIGS
