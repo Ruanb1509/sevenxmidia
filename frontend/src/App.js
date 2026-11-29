@@ -18,6 +18,7 @@ import DashboardPage from "./pages/DashboardPage";
 import KitsPage from "./pages/KitsPage";
 import LevasPage from "./pages/LevasPage";
 import SelecaoPage from "./pages/SelecaoPage";
+import MediaKitPage from "./pages/MediaKitPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
 
@@ -54,6 +55,7 @@ function App() {
             <Route path="/kits" element={<KitsPage />} />
             <Route path="/levas" element={<LevasPage />} />
             <Route path="/selecao" element={<SelecaoPage />} />
+            <Route path="/mediakit" element={<MediaKitPage />} />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-center" />

@@ -213,6 +213,9 @@ const SelecaoPage = () => (
         <a href="#leva-11" className="rounded-full border border-neutral-700 px-4 py-2 text-neutral-200 hover:border-neutral-400">
           Leva 11
         </a>
+        <a href="/mediakit" className="rounded-full border border-neutral-500 px-4 py-2 text-white hover:border-white">
+          Mediakit: selecionar e montar o pódio
+        </a>
         <a href="/levas" className="rounded-full border border-neutral-800 px-4 py-2 text-neutral-500 hover:border-neutral-500 hover:text-neutral-200">
           Todas as levas (6 em diante)
         </a>
