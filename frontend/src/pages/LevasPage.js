@@ -15,9 +15,10 @@ import { V13, V13_CONFIGS, V13_ITEMS } from "../components/landing/LogoV13";
 import { V14, V14_CONFIGS, V14_ITEMS } from "../components/landing/LogoV14";
 import { V15, V15_CONFIGS, V15_ITEMS } from "../components/landing/LogoV15";
 import { V16, V16_CONFIGS, V16_ITEMS } from "../components/landing/LogoV16";
+import { V17, V17_CONFIGS, V17_ITEMS } from "../components/landing/LogoV17";
 
 /**
- * Rota /levas: as levas 6 a 16 do catálogo de logos numa página só,
+ * Rota /levas: as levas 6 a 17 do catálogo de logos numa página só,
  * sem trocar de versão. Página de trabalho, fora do site público.
  */
 const BLACK = "#050505";
@@ -195,6 +196,17 @@ const LEVAS = [
     png: true,
     min: 470,
   },
+  {
+    v: 17,
+    title: "Leva 17",
+    sub: "O logo a 100%: o da leva 16 com o que faltava na conferência de logo pronto. As duas letras na mesma altura, com o peso mais próximo e um ângulo só (45°); o resto é igual. O ícone de guia é desenhado no pixel.",
+    name: (kit) => V17[kit.id - 1].name,
+    groups: V17_CONFIGS,
+    groupOf: (kit) => V17[kit.id - 1].cfg,
+    items: V17_ITEMS,
+    png: true,
+    min: 470,
+  },
 ];
 
 // a página mostra só da leva 6 em diante; as anteriores continuam salvas no catálogo (/kits)
@@ -306,10 +318,10 @@ const LevasPage = () => (
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1560px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-        SevenX — levas 6 a 16
+        SevenX — levas 6 a 17
       </h1>
       <p className="mt-3 max-w-3xl text-neutral-400">
-        Da leva 6 em diante, numa página só, cada logo no preto e no branco. Nas levas 8 a 16 eles são PNGs com
+        Da leva 6 em diante, numa página só, cada logo no preto e no branco. Nas levas 8 a 17 eles são PNGs com
         acabamento e aparecem também como ícone de guia do navegador. As levas 0 a 5 continuam salvas no catálogo
         completo. Clique em qualquer logo para abrir a home com ele.
       </p>

@@ -1,0 +1,8 @@
+{
+ "red": ["#FF4A3C", "#F21F14"],
+ "redDark": "#FF3029",
+ "redLight": "#F5120A",
+ "logo": { "tS": 7.0, "sl": 1, "HT": 10.2, "XH": 28.0, "gap": 2.7, "pitch": 2, "side": 1.56, "long": 7.2, "sitePitch": 3.2, "siteSide": 2.45, "siteLong": 6.4 },
+ "antes": { "tS": 6.2, "sl": 0.457, "HT": 10.9, "XH": 24.1, "gap": 4.55 },
+ "candidates": [{ "tS": 6.2, "sl": 0.457, "HT": 10.9, "XH": 24.1, "gap": 4.55 }]
+}

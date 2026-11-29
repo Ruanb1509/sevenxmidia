@@ -14,6 +14,7 @@ import { Finished13, v13Source } from "./LogoV13";
 import { Finished14, v14Source } from "./LogoV14";
 import { Finished15, v15Source } from "./LogoV15";
 import { Finished16, v16Source } from "./LogoV16";
+import { Finished17, v17Source } from "./LogoV17";
 
 /**
  * Marca PROVISÓRIA — o logo definitivo ainda vai ser decidido.
@@ -83,6 +84,7 @@ export const LogoTile = ({ size = 58 }) => (
  *  14 = as mesmas selecionadas, padronizadas em preto e branco (logo, banner e site)
  *  15 = a versão 1 com elementos da fonte do site (os quadradinhos), em preto e branco
  *  16 = O LOGO: a versão do pódio com os pontinhos da fonte em vermelho
+ *  17 = o logo a 100%: as mesmas letras e pontinhos, com os ajustes que faltavam
  */
 export const KIT_VERSIONS = [
   [1, "Símbolo compondo o S"],
@@ -102,16 +104,17 @@ export const KIT_VERSIONS = [
   [14, "As selecionadas, padronizadas em preto e branco"],
   [15, "A versão 1 com elementos da fonte do site (quadradinhos)"],
   [16, "O logo: a versão do pódio com os pontinhos da fonte em vermelho"],
+  [17, "O logo a 100%: os ajustes que faltavam"],
 ];
 export const KIT_VERSION = (() => {
   const v = Number(new URLSearchParams(window.location.search).get("v"));
-  return KIT_VERSIONS.some(([n]) => n === v) ? v : 16;
+  return KIT_VERSIONS.some(([n]) => n === v) ? v : 17;
 })();
 
 /** Kit que dá a paleta da home. A versão vem do próprio kit (o logo do site) ou, sem ela, da URL. */
 export const themeKit = (kit) => {
   const V = kit.v || KIT_VERSION;
-  const src = { 16: v16Source, 15: v15Source, 14: v14Source, 13: v13Source, 12: v12Source, 11: v11Source, 10: v10Source, 9.5: v9bSource, 9: v9Source }[V];
+  const src = { 17: v17Source, 16: v16Source, 15: v15Source, 14: v14Source, 13: v13Source, 12: v12Source, 11: v11Source, 10: v10Source, 9.5: v9bSource, 9: v9Source }[V];
   return src ? src(kit) : V >= 7 ? v7Source(kit) : kit;
 };
 
@@ -448,7 +451,7 @@ export const KitLogo = ({ kit, size = 36, variant = "tile", mono = false, fg, bg
   if (ver >= 11 && !fg && variant !== "symbol") return <SiteLogo kit={kit} size={size} v={ver} tile={variant === "tile"} />;
   // Levas 8 a 10: logo com acabamento. A textura fica só no logo; o fundo é sempre neutro.
   if (ver >= 8) {
-    const Fin = ver === 16 ? Finished16 : ver === 15 ? Finished15 : ver === 14 ? Finished14 : ver === 13 ? Finished13 : ver === 12 ? Finished12 : ver === 11 ? Finished11 : ver === 10 ? Finished10 : ver === 9.5 ? Finished9b : ver === 9 ? Finished9 : Finished;
+    const Fin = ver === 17 ? Finished17 : ver === 16 ? Finished16 : ver === 15 ? Finished15 : ver === 14 ? Finished14 : ver === 13 ? Finished13 : ver === 12 ? Finished12 : ver === 11 ? Finished11 : ver === 10 ? Finished10 : ver === 9.5 ? Finished9b : ver === 9 ? Finished9 : Finished;
     if (variant === "tile") {
       return (
         <span
