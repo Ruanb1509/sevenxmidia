@@ -73,7 +73,8 @@ const SITE = new URLSearchParams(window.location.search).get("site") === "1";
 // ─────────────────────────── acabamento ───────────────────────────
 const SAFE = 41;
 
-export const Finish11 = ({ specs, kit, size }) => {
+// only="color" desenha só as partes de cor; fgO e cO esmaecem a cor do texto e as cores (para o banner)
+export const Finish11 = ({ specs, kit, size, only, fgO = 1, cO = 1 }) => {
   const id = React.useId().replace(/:/g, "");
   const spec = specs[kit.id - 1];
   const d = React.useMemo(() => spec.draw({ id, site: SITE }), [spec, id]);
@@ -197,8 +198,8 @@ export const Finish11 = ({ specs, kit, size }) => {
         </filter>
       </defs>
       <g transform={fit}>
-        {layers.map((ly, i) => (
-          <g key={i} filter={ly.relief === "none" ? undefined : u({ puff: "pf", polish: "pl", mild: "pm" }[ly.relief] || "bv")} opacity={ly.o}>
+        {layers.map((ly, i) => (only === "color" && ly.fg ? null : (
+          <g key={i} filter={ly.relief === "none" ? undefined : u({ puff: "pf", polish: "pl", mild: "pm" }[ly.relief] || "bv")} opacity={(ly.o || 1) * (ly.fg ? fgO : cO)}>
             <g mask={u(`m${i}`)}>
               {ly.raw || <rect {...box} fill={ly.fg ? "currentColor" : u(`g${i}`)} />}
               {!ly.flat && <rect {...box} fill={u("sh")} />}
@@ -206,7 +207,7 @@ export const Finish11 = ({ specs, kit, size }) => {
               {!ly.flat && <rect {...box} filter={u("gr")} opacity={ly.grain || (ly.fg ? 0.14 : 0.2)} />}
             </g>
           </g>
-        ))}
+        )))}
       </g>
     </svg>
   );
@@ -1427,5 +1428,8 @@ export const v11Source = (kit) => KITS[V11[kit.id - 1].src - 1];
 
 /** O logo da leva 11, com o acabamento. */
 export const Finished11 = ({ kit, size }) => <Finish11 specs={V11} kit={kit} size={size} />;
+
+// peças reaproveitadas pela leva 13 (as selecionadas, com a cor padronizada)
+export { under, longShadow, SILS, stippleFade };
 
 export default Finished11;

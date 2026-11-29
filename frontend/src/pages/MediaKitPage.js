@@ -2,16 +2,20 @@ import React from "react";
 import { pngSrc } from "../components/landing/LogoV8";
 import { V11, SELECAO } from "../components/landing/LogoV11";
 import { V12 } from "../components/landing/LogoV12";
+import { V13, Finished13 } from "../components/landing/LogoV13";
 import ACCENT from "../components/landing/mediakit.json";
 
 /**
- * Rota /mediakit: o mediakit de cada versão (as 10 versões finais e as 30 da leva 11):
- *   - banner 1500 × 500, com o logo de perfil por cima, como aparece num perfil
- *   - logo 500 × 500, no preto e no branco
- *   - a homepage do site com o logo aplicado
- * Cada versão tem um botão de seleção (dá para marcar várias). Com as marcadas
- * dá para filtrar a página e montar o pódio final (1º, 2º e 3º).
- * A seleção fica guardada no navegador (localStorage).
+ * Rota /mediakit.
+ *
+ * Em cima: as versões SELECIONADAS pelo dono, já com a cor padronizada no
+ * vermelho/rosa (leva 13) e com o banner novo, e os botões do pódio final (1º, 2º, 3º).
+ * Embaixo, recolhidas: as 40 versões de antes (10 finais + 30 da leva 11), com os
+ * botões de seleção, para marcar mais alguma se for o caso.
+ *
+ * O mediakit de cada versão: banner 1500 × 500 (com o logo de perfil por cima, como
+ * num perfil), logo 500 × 500 no preto e no branco, e a homepage do site com o logo.
+ * A seleção e o pódio ficam guardados no navegador (localStorage).
  *
  * ?banner=V-N desenha só o banner dessa versão, em 1500 × 500 (é de onde saem os arquivos).
  * Página de trabalho, fora do site público.
@@ -23,6 +27,7 @@ const logo500 = (it, on) => `${dir(it.v)}/kit/logo500-${nn(it.id)}-${on}.png`;
 const homeSrc = (it, on) => `${dir(it.v)}/site/home-${nn(it.id)}-${on}.jpg`;
 const from = ([v, id]) => `leva ${String(v).replace(".", ",")} nº ${id}`;
 
+// as 40 de antes
 const ITEMS = [
   ...V12.map((s, i) => ({
     key: `12-${i + 1}`,
@@ -49,7 +54,14 @@ const GROUPS = [
   ["leva11", "Leva 11"],
 ];
 
-/** O banner, em 1500 × 500: o logo num quadradinho, o nome e a marca d'água do logo, cortada na direita. */
+// as selecionadas, com a cor padronizada (leva 13)
+const PICKS = V13.map((s, i) => {
+  const was = BY_KEY[`${s.was[0]}-${s.was[1]}`];
+  return { key: `13-${i + 1}`, v: 13, id: i + 1, label: `Selecionada ${i + 1}`, name: s.name, sub: `Era: ${was.label}. ${s.idea}`, was };
+});
+const PICK_BY_KEY = Object.fromEntries(PICKS.map((it) => [it.key, it]));
+
+/** O banner antigo (das 40 de antes), em 1500 × 500. */
 const Banner = ({ it }) => {
   const kit = { id: it.id };
   const src = pngSrc(kit, "dark", it.v);
@@ -84,16 +96,67 @@ const Banner = ({ it }) => {
   );
 };
 
+/**
+ * O banner novo (leva 13), em 1500 × 500, feito com o próprio logo:
+ * o logo grande e nítido à esquerda, sobre uma luz vermelho/rosa; a marca do site
+ * (letra de quadradinhos + ponto) com a frase do topo da home; e, à direita, as partes
+ * de cor do mesmo logo, gigantes, entrando aos poucos e cortadas na borda.
+ */
+const BannerV2 = ({ id }) => {
+  const kit = { id };
+  const fade = "linear-gradient(90deg, rgba(0,0,0,0) 14%, rgba(0,0,0,0.05) 22%, rgba(0,0,0,0.2) 31%, rgba(0,0,0,0.58) 45%, #000 63%)";
+  return (
+    <div style={{ position: "relative", width: 1500, height: 500, overflow: "hidden", background: "#050505", color: "#fff" }}>
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background:
+            "radial-gradient(640px 430px at 21% 48%, rgba(240,56,107,0.28), rgba(240,56,107,0) 72%), radial-gradient(760px 520px at 100% 100%, rgba(181,23,78,0.36), rgba(181,23,78,0) 70%)",
+        }}
+      />
+      <div style={{ position: "absolute", left: 640, top: -390, width: 1300, height: 1300, WebkitMaskImage: fade, maskImage: fade }}>
+        <Finished13 kit={kit} size={1300} only="color" cO={0.72} />
+      </div>
+      <div style={{ position: "absolute", left: 92, top: 30 }}>
+        <Finished13 kit={kit} size={440} />
+      </div>
+      <div style={{ position: "absolute", left: 590, top: 0, height: 500, display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>
+        <span style={{ display: "inline-flex", alignItems: "baseline", fontFamily: "'Doto', monospace", fontWeight: 900, fontSize: 92, lineHeight: 1, letterSpacing: "-0.02em" }}>
+          SEVENX
+          <span style={{ display: "inline-block", width: "0.16em", height: "0.16em", borderRadius: "50%", background: "#F0386B", marginLeft: "0.06em" }} />
+        </span>
+        <span style={{ fontFamily: "'Geist Mono', monospace", fontWeight: 500, fontSize: 18, letterSpacing: "0.24em", textTransform: "uppercase", color: "rgba(255,255,255,0.6)" }}>
+          Ad optimization for publishers
+        </span>
+      </div>
+      <svg width="1500" height="500" style={{ position: "absolute", inset: 0, mixBlendMode: "overlay", opacity: 0.5 }} aria-hidden="true">
+        <filter id="bgrain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" />
+          <feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1.4 -0.35" />
+        </filter>
+        <rect width="1500" height="500" filter="url(#bgrain)" />
+      </svg>
+    </div>
+  );
+};
+
 const RENDER = new URLSearchParams(window.location.search).get("banner");
 
 // ── seleção e pódio, guardados no navegador ──
-const KEY = "sx-mediakit-v1";
-const load = () => {
+const KEY = "sx-mediakit-v2";
+const OLD = "sx-mediakit-v1";
+const read = (k) => {
   try {
-    return JSON.parse(window.localStorage.getItem(KEY)) || {};
+    return JSON.parse(window.localStorage.getItem(k)) || {};
   } catch (e) {
     return {};
   }
+};
+// a seleção feita na primeira versão da página continua valendo
+const load = () => {
+  const now = read(KEY);
+  return { sel: now.sel || read(OLD).sel || [], pod: now.pod || [null, null, null] };
 };
 
 const line = "1px solid rgba(128,128,128,0.25)";
@@ -105,7 +168,92 @@ const Down = ({ href, children }) => (
 );
 const PLACES = ["1º", "2º", "3º"];
 
-const Card = ({ it, on, toggle, place, pod }) => (
+// o mediakit de uma versão: banner + logo de perfil, logo 500 × 500 e homepage
+const Kit = ({ it, wide }) => (
+  <div className="flex flex-wrap items-start gap-5">
+    <div className="flex flex-col gap-2">
+      <Label>Banner 1500 × 500 + logo de perfil</Label>
+      <div style={{ position: "relative", width: wide ? 780 : 600, maxWidth: "100%", paddingBottom: wide ? 48 : 40 }}>
+        <a href={bannerSrc(it)} target="_blank" rel="noreferrer" title="Abrir o banner em tamanho real">
+          <img src={bannerSrc(it)} alt="" loading="lazy" style={{ display: "block", width: "100%", aspectRatio: "3 / 1", borderRadius: 16, border: line }} />
+        </a>
+        <img
+          src={logo500(it, "light")}
+          alt=""
+          loading="lazy"
+          style={{ position: "absolute", left: wide ? 36 : 30, bottom: 0, width: wide ? 116 : 100, height: wide ? 116 : 100, borderRadius: "50%", border: "6px solid #0a0a0a", boxSizing: "border-box" }}
+        />
+      </div>
+      <Down href={bannerSrc(it)}>banner</Down>
+    </div>
+
+    <div className="flex flex-col gap-2">
+      <Label>Logo 500 × 500</Label>
+      <div className="flex gap-2">
+        {["dark", "light"].map((bg) => (
+          <div key={bg} className="flex flex-col gap-2">
+            <img src={logo500(it, bg)} alt="" loading="lazy" width={150} height={150} style={{ display: "block", borderRadius: 12, border: line }} />
+            <Down href={logo500(it, bg)}>{bg === "dark" ? "no preto" : "no branco"}</Down>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div className="flex flex-col gap-2">
+      <Label>Homepage do site</Label>
+      <a href={homeSrc(it, "dark")} target="_blank" rel="noreferrer" title="Abrir o print inteiro">
+        <img src={homeSrc(it, "dark")} alt="" loading="lazy" style={{ display: "block", width: wide ? 380 : 400, maxWidth: "100%", aspectRatio: "1280 / 760", borderRadius: 12, border: line }} />
+      </a>
+      <span className="flex gap-4">
+        <a href={`/?kit=${it.id}&v=${it.v}`} target="_blank" rel="noreferrer" className="font-mono text-[10px] uppercase tracking-widest text-neutral-400 underline-offset-4 hover:text-white hover:underline">
+          abrir o site ↗
+        </a>
+        <a href={homeSrc(it, "light")} target="_blank" rel="noreferrer" className="font-mono text-[10px] uppercase tracking-widest text-neutral-400 underline-offset-4 hover:text-white hover:underline">
+          print no tema claro ↗
+        </a>
+      </span>
+    </div>
+  </div>
+);
+
+const Tag = ({ children }) => <span className="mr-3 rounded-full border border-neutral-700 px-2.5 py-1 font-mono text-[11px] font-normal text-neutral-300">{children}</span>;
+
+// uma das selecionadas: com os botões do pódio
+const Pick = ({ it, pod, place }) => {
+  const at = pod.indexOf(it.key);
+  return (
+    <article id={`mk-${it.key}`} className="rounded-2xl bg-neutral-950 p-4" style={{ border: at >= 0 ? "2px solid #ffffff" : "2px solid #262626" }}>
+      <header className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="flex items-center gap-1.5">
+          <Label>Pódio</Label>
+          {PLACES.map((p, k) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => place(it.key, k)}
+              aria-pressed={pod[k] === it.key}
+              data-testid={`pod-${it.key}-${k + 1}`}
+              className={`h-10 w-12 rounded-full text-sm font-semibold transition-colors ${pod[k] === it.key ? "bg-white text-black" : "border border-neutral-600 text-neutral-200 hover:border-white"}`}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-base font-semibold text-neutral-100">
+            <Tag>{it.label}</Tag>
+            {it.name}
+          </h3>
+          <p className="mt-1 text-sm text-neutral-500">{it.sub}</p>
+        </div>
+      </header>
+      <Kit it={it} wide />
+    </article>
+  );
+};
+
+// uma das 40 de antes: com o botão de seleção
+const Card = ({ it, on, toggle }) => (
   <article id={`mk-${it.key}`} className="rounded-2xl bg-neutral-950 p-4" style={{ border: on ? "2px solid #ffffff" : "2px solid #262626" }}>
     <header className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
       <button
@@ -119,81 +267,20 @@ const Card = ({ it, on, toggle, place, pod }) => (
       </button>
       <div className="min-w-0 flex-1">
         <h3 className="text-base font-semibold text-neutral-100">
-          <span className="mr-3 rounded-full border border-neutral-700 px-2.5 py-1 font-mono text-[11px] font-normal text-neutral-300">{it.label}</span>
+          <Tag>{it.label}</Tag>
           {it.name}
         </h3>
         <p className="mt-1 text-sm text-neutral-500">{it.sub}</p>
       </div>
-      {on && (
-        <div className="flex items-center gap-1.5">
-          <Label>Pódio</Label>
-          {PLACES.map((p, k) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => place(it.key, k)}
-              data-testid={`pod-${it.key}-${k + 1}`}
-              className={`h-9 w-11 rounded-full text-sm font-semibold transition-colors ${pod[k] === it.key ? "bg-white text-black" : "border border-neutral-700 text-neutral-300 hover:border-white"}`}
-            >
-              {p}
-            </button>
-          ))}
-        </div>
-      )}
     </header>
-
-    <div className="flex flex-wrap items-start gap-5">
-      {/* banner + logo de perfil, como num perfil */}
-      <div className="flex flex-col gap-2">
-        <Label>Banner 1500 × 500 + logo de perfil</Label>
-        <div style={{ position: "relative", width: 600, maxWidth: "100%", paddingBottom: 40 }}>
-          <img src={bannerSrc(it)} alt="" loading="lazy" style={{ display: "block", width: "100%", aspectRatio: "3 / 1", borderRadius: 16, border: line }} />
-          <img
-            src={logo500(it, "light")}
-            alt=""
-            loading="lazy"
-            style={{ position: "absolute", left: 30, bottom: 0, width: 100, height: 100, borderRadius: "50%", border: "6px solid #0a0a0a", boxSizing: "border-box" }}
-          />
-        </div>
-        <Down href={bannerSrc(it)}>banner</Down>
-      </div>
-
-      {/* logo 500 × 500 */}
-      <div className="flex flex-col gap-2">
-        <Label>Logo 500 × 500</Label>
-        <div className="flex gap-2">
-          {["dark", "light"].map((bg) => (
-            <div key={bg} className="flex flex-col gap-2">
-              <img src={logo500(it, bg)} alt="" loading="lazy" width={150} height={150} style={{ display: "block", borderRadius: 12, border: line }} />
-              <Down href={logo500(it, bg)}>{bg === "dark" ? "no preto" : "no branco"}</Down>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* homepage do site com o logo */}
-      <div className="flex flex-col gap-2">
-        <Label>Homepage do site</Label>
-        <a href={homeSrc(it, "dark")} target="_blank" rel="noreferrer" title="Abrir o print inteiro">
-          <img src={homeSrc(it, "dark")} alt="" loading="lazy" style={{ display: "block", width: 400, maxWidth: "100%", aspectRatio: "1280 / 760", borderRadius: 12, border: line }} />
-        </a>
-        <span className="flex gap-4">
-          <a href={`/?kit=${it.id}&v=${it.v}`} target="_blank" rel="noreferrer" className="font-mono text-[10px] uppercase tracking-widest text-neutral-400 underline-offset-4 hover:text-white hover:underline">
-            abrir o site ↗
-          </a>
-          <a href={homeSrc(it, "light")} target="_blank" rel="noreferrer" className="font-mono text-[10px] uppercase tracking-widest text-neutral-400 underline-offset-4 hover:text-white hover:underline">
-            print no tema claro ↗
-          </a>
-        </span>
-      </div>
-    </div>
+    <Kit it={it} />
   </article>
 );
 
 const Podium = ({ pod, place }) => (
   <div className="mt-4 flex flex-wrap items-end gap-3" data-testid="podio">
     {[1, 0, 2].map((k) => {
-      const it = pod[k] && BY_KEY[pod[k]];
+      const it = pod[k] && PICK_BY_KEY[pod[k]];
       return (
         <div key={k} className="flex flex-col items-center gap-2 rounded-2xl bg-neutral-950 px-4 pb-4 pt-3" style={{ border: line, width: 210, minHeight: [248, 216, 200][k] }}>
           <span className="text-2xl font-semibold text-white">{PLACES[k]}</span>
@@ -215,8 +302,8 @@ const Podium = ({ pod, place }) => (
 );
 
 const MediaKitPage = () => {
-  const [sel, setSel] = React.useState(() => (load().sel || []).filter((k) => BY_KEY[k]));
-  const [pod, setPod] = React.useState(() => (load().pod || [null, null, null]).map((k) => (BY_KEY[k] ? k : null)));
+  const [sel, setSel] = React.useState(() => load().sel.filter((k) => BY_KEY[k]));
+  const [pod, setPod] = React.useState(() => load().pod.map((k) => (PICK_BY_KEY[k] ? k : null)));
   const [only, setOnly] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
 
@@ -224,68 +311,53 @@ const MediaKitPage = () => {
     try {
       window.localStorage.setItem(KEY, JSON.stringify({ sel, pod }));
     } catch (e) {
-      // sem armazenamento: a seleção vale só enquanto a página estiver aberta
+      // sem armazenamento: vale só enquanto a página estiver aberta
     }
   }, [sel, pod]);
 
-  const toggle = (key) => {
-    if (sel.includes(key)) {
-      setSel(sel.filter((k) => k !== key));
-      setPod(pod.map((k) => (k === key ? null : k)));
-    } else setSel([...sel, key]);
-  };
+  const toggle = (key) => setSel(sel.includes(key) ? sel.filter((k) => k !== key) : [...sel, key]);
   const place = (key, pos) => {
     const next = pod.map((k) => (k === key ? null : k));
     next[pos] = pod[pos] === key ? null : key;
     setPod(next);
   };
-  const clear = () => {
-    setSel([]);
-    setPod([null, null, null]);
-    setOnly(false);
-  };
 
-  // a lista, na ordem da página, para mandar na conversa
+  // o texto para mandar na conversa
   const chosen = ITEMS.filter((it) => sel.includes(it.key));
+  const done = pod.filter(Boolean).length;
   const text = [
-    `Selecionadas (${chosen.length}): ${chosen.map((it) => it.label).join("; ") || "nenhuma"}`,
-    `Pódio: ${PLACES.map((p, k) => `${p} ${pod[k] ? BY_KEY[pod[k]].label : "—"}`).join("; ")}`,
+    `Pódio: ${PLACES.map((p, k) => `${p} ${pod[k] ? `${PICK_BY_KEY[pod[k]].label} (${PICK_BY_KEY[pod[k]].name})` : "—"}`).join("; ")}`,
+    `Marcadas nas 40 de antes (${chosen.length}): ${chosen.map((it) => it.label).join("; ") || "nenhuma"}`,
   ].join("\n");
   const copy = () => {
-    const done = () => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => {});
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(text).then(
+        () => {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1600);
+        },
+        () => {}
+      );
   };
   const shown = only ? chosen : ITEMS;
   const pill = "rounded-full px-4 py-2 text-sm transition-colors";
+  const off = "border border-neutral-700 text-neutral-300 hover:border-neutral-400";
 
   return (
     <div className="min-h-screen bg-black px-5 pb-16 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
       <div className="mx-auto max-w-[1560px]">
-        {/* barra fixa: contagem, filtro e lista */}
         <div className="sticky top-0 z-20 -mx-5 flex flex-wrap items-center gap-2 border-b border-neutral-800 bg-black/90 px-5 py-3 backdrop-blur">
           <span className="mr-2 text-sm font-semibold text-white" data-testid="contagem">
-            {sel.length} de {ITEMS.length} selecionadas
+            Pódio: {done} de 3 definidos
           </span>
-          <button type="button" onClick={() => setOnly(false)} className={`${pill} ${!only ? "bg-white font-semibold text-black" : "border border-neutral-700 text-neutral-300 hover:border-neutral-400"}`}>
-            Ver todas
-          </button>
-          <button
-            type="button"
-            onClick={() => setOnly(true)}
-            disabled={!sel.length}
-            data-testid="so-selecionadas"
-            className={`${pill} ${only ? "bg-white font-semibold text-black" : "border border-neutral-700 text-neutral-300 hover:border-neutral-400"} disabled:cursor-not-allowed disabled:opacity-40`}
-          >
-            Ver só as selecionadas
-          </button>
-          <button type="button" onClick={copy} disabled={!sel.length} className={`${pill} border border-neutral-700 text-neutral-300 hover:border-neutral-400 disabled:cursor-not-allowed disabled:opacity-40`}>
-            {copied ? "Lista copiada ✓" : "Copiar a lista"}
-          </button>
-          <button type="button" onClick={clear} disabled={!sel.length} className={`${pill} border border-neutral-800 text-neutral-500 hover:border-neutral-500 hover:text-neutral-200 disabled:cursor-not-allowed disabled:opacity-40`}>
-            Limpar
+          <a href="#selecionadas" className={`${pill} ${off}`}>
+            As {PICKS.length} selecionadas
+          </a>
+          <a href="#antes" className={`${pill} ${off}`}>
+            As 40 de antes
+          </a>
+          <button type="button" onClick={copy} className={`${pill} ${off}`}>
+            {copied ? "Copiado ✓" : "Copiar o pódio"}
           </button>
           <a href="/selecao" className={`${pill} ml-auto border border-neutral-800 text-neutral-500 hover:border-neutral-500 hover:text-neutral-200`}>
             Voltar para a seleção
@@ -296,38 +368,69 @@ const MediaKitPage = () => {
           SevenX — mediakit
         </h1>
         <p className="mt-3 max-w-3xl text-neutral-400">
-          O mediakit de cada versão: banner 1500 × 500 com o logo de perfil por cima, logo 500 × 500 no preto e no branco, e a homepage do site com o
-          logo aplicado. Marque quantas quiser em Selecionar, filtre em Ver só as selecionadas e, entre elas, marque 1º, 2º e 3º para montar o pódio.
+          As {PICKS.length} versões que você selecionou, com a cor padronizada no vermelho/rosa e o banner novo, feito com o próprio logo. Em cada uma:
+          banner 1500 × 500 com o logo de perfil por cima, logo 500 × 500 no preto e no branco, e a homepage do site. Marque 1º, 2º e 3º para montar o
+          pódio final.
         </p>
 
-        {sel.length > 0 && (
-          <section className="pt-8">
-            <h2 className="text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-              Pódio final
-            </h2>
-            <Podium pod={pod} place={place} />
-            <pre className="mt-4 max-w-4xl whitespace-pre-wrap rounded-xl bg-neutral-950 p-3 font-mono text-xs text-neutral-400" style={{ border: line }} data-testid="lista">
-              {text}
-            </pre>
-          </section>
-        )}
+        <section className="pt-8">
+          <h2 className="text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
+            Pódio final
+          </h2>
+          <Podium pod={pod} place={place} />
+          <pre className="mt-4 max-w-4xl whitespace-pre-wrap rounded-xl bg-neutral-950 p-3 font-mono text-xs text-neutral-400" style={{ border: line }} data-testid="lista">
+            {text}
+          </pre>
+        </section>
 
-        {GROUPS.map(([g, title]) => {
-          const list = shown.filter((it) => it.group === g);
-          if (!list.length) return null;
-          return (
-            <section key={g} className="pt-10">
-              <h2 className="mb-4 text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-                {title} <span className="font-mono text-sm font-normal text-neutral-500">{list.length}</span>
-              </h2>
-              <div className="flex flex-col gap-4">
-                {list.map((it) => (
-                  <Card key={it.key} it={it} on={sel.includes(it.key)} toggle={toggle} place={place} pod={pod} />
-                ))}
-              </div>
-            </section>
-          );
-        })}
+        <section id="selecionadas" className="pt-10" style={{ scrollMarginTop: 80 }}>
+          <h2 className="mb-1 text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
+            As selecionadas, com a cor padronizada <span className="font-mono text-sm font-normal text-neutral-500">{PICKS.length}</span>
+          </h2>
+          <p className="mb-4 max-w-3xl text-sm text-neutral-400">
+            Todas na mesma tinta vermelho/rosa das versões finais. Três já estavam nela; as outras duas (uma ia até o roxo, a outra era azul) foram
+            passadas para a mesma. Nenhum desenho mudou.
+          </p>
+          <div className="flex flex-col gap-4">
+            {PICKS.map((it) => (
+              <Pick key={it.key} it={it} pod={pod} place={place} />
+            ))}
+          </div>
+        </section>
+
+        <details id="antes" className="pt-12" style={{ scrollMarginTop: 80 }}>
+          <summary className="cursor-pointer text-2xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
+            As 40 de antes <span className="font-mono text-sm font-normal text-neutral-500">{sel.length} marcadas · clique para abrir</span>
+          </summary>
+          <p className="mb-4 mt-2 max-w-3xl text-sm text-neutral-400">
+            As 10 versões finais e as 30 da leva 11, como estavam (cores e banners antigos). As que você marcou continuam marcadas; se marcar mais
+            alguma, eu padronizo e faço o banner novo dela também.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setOnly(false)} className={`${pill} ${!only ? "bg-white font-semibold text-black" : off}`}>
+              Ver todas
+            </button>
+            <button type="button" onClick={() => setOnly(true)} disabled={!sel.length} data-testid="so-selecionadas" className={`${pill} ${only ? "bg-white font-semibold text-black" : off} disabled:cursor-not-allowed disabled:opacity-40`}>
+              Ver só as marcadas
+            </button>
+          </div>
+          {GROUPS.map(([g, title]) => {
+            const list = shown.filter((it) => it.group === g);
+            if (!list.length) return null;
+            return (
+              <section key={g} className="pt-8">
+                <h3 className="mb-4 text-xl font-semibold text-white" style={{ fontFamily: "Geist, sans-serif" }}>
+                  {title} <span className="font-mono text-sm font-normal text-neutral-500">{list.length}</span>
+                </h3>
+                <div className="flex flex-col gap-4">
+                  {list.map((it) => (
+                    <Card key={it.key} it={it} on={sel.includes(it.key)} toggle={toggle} />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </details>
       </div>
     </div>
   );
@@ -336,10 +439,11 @@ const MediaKitPage = () => {
 // ?banner=V-N: só o banner, para gerar o arquivo
 const BannerOnly = () => {
   const it = BY_KEY[RENDER];
+  const m = /^13-(\d+)$/.exec(RENDER || "");
   return (
     <>
-      <style>{"html, body, #root, .App { margin: 0; background: #0a0a0b !important; overflow: hidden; }"}</style>
-      {it ? <Banner it={it} /> : null}
+      <style>{"html, body, #root, .App { margin: 0; background: #050505 !important; overflow: hidden; }"}</style>
+      {m ? <BannerV2 id={Number(m[1])} /> : it ? <Banner it={it} /> : null}
     </>
   );
 };

@@ -11,9 +11,10 @@ import { V9B, V9B_CONFIGS, V9B_ITEMS } from "../components/landing/LogoV9b";
 import { V10, V10_CONFIGS, V10_ITEMS } from "../components/landing/LogoV10";
 import { V11, V11_CONFIGS } from "../components/landing/LogoV11";
 import { V12, V12_CONFIGS, V12_ITEMS } from "../components/landing/LogoV12";
+import { V13, V13_CONFIGS, V13_ITEMS } from "../components/landing/LogoV13";
 
 /**
- * Rota /levas: as levas 6 a 12 do catálogo de logos numa página só,
+ * Rota /levas: as levas 6 a 13 do catálogo de logos numa página só,
  * sem trocar de versão. Página de trabalho, fora do site público.
  */
 const BLACK = "#050505";
@@ -147,6 +148,17 @@ const LEVAS = [
     png: true,
     min: 470,
   },
+  {
+    v: 13,
+    title: "Leva 13",
+    sub: "As cinco versões selecionadas no mediakit (página /mediakit), com a cor padronizada no vermelho/rosa das versões finais. Nenhum desenho mudou.",
+    name: (kit) => V13[kit.id - 1].name,
+    groups: V13_CONFIGS,
+    groupOf: (kit) => V13[kit.id - 1].cfg,
+    items: V13_ITEMS,
+    png: true,
+    min: 470,
+  },
 ];
 
 // a página mostra só da leva 6 em diante; as anteriores continuam salvas no catálogo (/kits)
@@ -258,10 +270,10 @@ const LevasPage = () => (
   <div className="min-h-screen bg-black px-5 py-12 text-neutral-200" style={{ fontFamily: "Geist, sans-serif" }}>
     <div className="mx-auto max-w-[1560px]">
       <h1 className="text-4xl font-semibold tracking-tight text-white" style={{ fontFamily: "Geist, sans-serif" }}>
-        SevenX — levas 6 a 12
+        SevenX — levas 6 a 13
       </h1>
       <p className="mt-3 max-w-3xl text-neutral-400">
-        Da leva 6 em diante, numa página só, cada logo no preto e no branco. Nas levas 8 a 12 eles são PNGs com
+        Da leva 6 em diante, numa página só, cada logo no preto e no branco. Nas levas 8 a 13 eles são PNGs com
         acabamento e aparecem também como ícone de guia do navegador. As levas 0 a 5 continuam salvas no catálogo
         completo. Clique em qualquer logo para abrir a home com ele.
       </p>
